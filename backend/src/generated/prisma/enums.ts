@@ -36,3 +36,23 @@ export const UserRole = {
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
+
+
+export const TicketActivityType = {
+  CREATED: 'CREATED',
+  STATUS_CHANGED: 'STATUS_CHANGED',
+  ASSIGNED: 'ASSIGNED',
+  UNASSIGNED: 'UNASSIGNED'
+} as const
+
+export type TicketActivityType = (typeof TicketActivityType)[keyof typeof TicketActivityType]
+
+
+export const UserActivityType = {
+  CREATED: 'CREATED',
+  ROLE_CHANGED: 'ROLE_CHANGED',
+  ACTIVATED: 'ACTIVATED',
+  DEACTIVATED: 'DEACTIVATED'
+} as const
+
+export type UserActivityType = (typeof UserActivityType)[keyof typeof UserActivityType]

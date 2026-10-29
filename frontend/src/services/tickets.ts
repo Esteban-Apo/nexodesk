@@ -1,12 +1,15 @@
-import { ApiError, API_BASE_URL, isRecord, readApiError } from './api'
+import { ApiError, API_BASE_URL, isRecord, readApiError, SESSION_EXPIRED_EVENT } from './api'
+import { getCsrfToken } from './auth'
 import {
   ticketPriorities,
   ticketStatuses,
+  ticketActivityTypes,
   type CreateTicketInput,
   type Ticket,
   type TicketActivity,
   type TicketPriority,
   type TicketStatus,
+  type TicketPerson,
 } from '../types/ticket'
 
 function isTicketPriority(value: unknown): value is TicketPriority {
@@ -15,6 +18,18 @@ function isTicketPriority(value: unknown): value is TicketPriority {
 
 function isTicketStatus(value: unknown): value is TicketStatus {
   return typeof value === 'string' && ticketStatuses.some((status) => status === value)
+}
+
+function isTicketActivityType(value: unknown): value is (typeof ticketActivityTypes)[number] {
+  return typeof value === 'string' && ticketActivityTypes.some((type) => type === value)
+}
+
+function isTicketPerson(value: unknown): value is TicketPerson {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string'
+}
+
+function isNullableTicketPerson(value: unknown): value is TicketPerson | null {
+  return value === null || isTicketPerson(value)
 }
 
 function parseTicket(value: unknown): Ticket {
@@ -29,7 +44,8 @@ function parseTicket(value: unknown): Ticket {
     typeof value.createdAt !== 'string' ||
     Number.isNaN(Date.parse(value.createdAt)) ||
     typeof value.updatedAt !== 'string' ||
-    Number.isNaN(Date.parse(value.updatedAt))
+    Number.isNaN(Date.parse(value.updatedAt)) ||
+    !isNullableTicketPerson(value.assignedTechnician)
   ) {
     throw new ApiError('La API devolvió un ticket con un formato inesperado.')
   }
@@ -42,19 +58,27 @@ function parseTicket(value: unknown): Ticket {
         (activity) =>
           isRecord(activity) &&
           typeof activity.id === 'string' &&
+          isTicketActivityType(activity.type) &&
           (activity.fromStatus === null || isTicketStatus(activity.fromStatus)) &&
-          isTicketStatus(activity.toStatus) &&
+          (activity.toStatus === null || isTicketStatus(activity.toStatus)) &&
           typeof activity.createdAt === 'string' &&
-          !Number.isNaN(Date.parse(activity.createdAt)),
+          !Number.isNaN(Date.parse(activity.createdAt)) &&
+          isNullableTicketPerson(activity.actor) &&
+          isNullableTicketPerson(activity.fromAssignee) &&
+          isNullableTicketPerson(activity.toAssignee),
       )
     ) {
       throw new ApiError('La API devolvió un historial con un formato inesperado.')
     }
     activities = value.activities.map((activity) => ({
       id: activity.id,
+      type: activity.type as TicketActivity['type'],
       fromStatus: activity.fromStatus as TicketStatus | null,
-      toStatus: activity.toStatus as TicketStatus,
+      toStatus: activity.toStatus as TicketStatus | null,
       createdAt: activity.createdAt as string,
+      actor: activity.actor as TicketPerson | null,
+      fromAssignee: activity.fromAssignee as TicketPerson | null,
+      toAssignee: activity.toAssignee as TicketPerson | null,
     }))
   }
 
@@ -67,13 +91,21 @@ function parseTicket(value: unknown): Ticket {
     priority: value.priority,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
+    assignedTechnician: value.assignedTechnician as TicketPerson | null,
     ...(activities ? { activities } : {}),
   }
 }
 
-export async function getTickets(signal?: AbortSignal): Promise<Ticket[]> {
-  const response = await fetch(`${API_BASE_URL}/api/tickets`, { signal })
+async function assertResponse(response: Response): Promise<void> {
+  if (response.status === 401 && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+  }
   if (!response.ok) throw await readApiError(response)
+}
+
+export async function getTickets(signal?: AbortSignal): Promise<Ticket[]> {
+  const response = await fetch(`${API_BASE_URL}/api/tickets`, { credentials: 'include', signal })
+  await assertResponse(response)
 
   let payload: unknown
   try {
@@ -90,8 +122,11 @@ export async function getTickets(signal?: AbortSignal): Promise<Ticket[]> {
 }
 
 export async function getTicketByCode(code: string, signal?: AbortSignal): Promise<Ticket> {
-  const response = await fetch(`${API_BASE_URL}/api/tickets/${encodeURIComponent(code)}`, { signal })
-  if (!response.ok) throw await readApiError(response)
+  const response = await fetch(`${API_BASE_URL}/api/tickets/${encodeURIComponent(code)}`, {
+    credentials: 'include',
+    signal,
+  })
+  await assertResponse(response)
 
   let payload: unknown
   try {
@@ -109,11 +144,12 @@ export async function createTicket(
 ): Promise<Ticket> {
   const response = await fetch(`${API_BASE_URL}/api/tickets`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
     body: JSON.stringify(input),
     signal,
   })
-  if (!response.ok) throw await readApiError(response)
+  await assertResponse(response)
 
   let payload: unknown
   try {
@@ -132,11 +168,36 @@ export async function changeTicketStatus(
 ): Promise<Ticket> {
   const response = await fetch(`${API_BASE_URL}/api/tickets/${encodeURIComponent(code)}/status`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
     body: JSON.stringify({ status }),
     signal,
   })
-  if (!response.ok) throw await readApiError(response)
+  await assertResponse(response)
+
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    throw new ApiError('La API devolvió una respuesta JSON inválida.')
+  }
+
+  return parseTicket(payload)
+}
+
+export async function assignTicket(
+  code: string,
+  technicianId: string | null,
+  signal?: AbortSignal,
+): Promise<Ticket> {
+  const response = await fetch(`${API_BASE_URL}/api/tickets/${encodeURIComponent(code)}/assignment`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
+    body: JSON.stringify({ technicianId }),
+    signal,
+  })
+  await assertResponse(response)
 
   let payload: unknown
   try {

@@ -7,8 +7,9 @@ export const TICKET_STATUS_ROLES = [UserRole.TECHNICIAN, UserRole.ADMIN] as cons
 /**
  * Authorization policy for ticket reads:
  * - REQUESTER sees only tickets created by their authenticated account.
- * - TECHNICIAN sees the provisional shared support queue (tickets with a creator).
- *   The schema has no assignment relation; legacy tickets without a creator stay admin-only.
+ * - TECHNICIAN sees tickets assigned to their authenticated account and the shared
+ *   queue of unassigned tickets with a creator. Historical tickets without a creator
+ *   or an assignment remain admin-only.
  * - ADMIN sees every ticket, including historical tickets without a creator.
  */
 export function ticketVisibilityWhere(auth: AuthContext): Prisma.TicketWhereInput {
@@ -16,7 +17,12 @@ export function ticketVisibilityWhere(auth: AuthContext): Prisma.TicketWhereInpu
     case UserRole.REQUESTER:
       return { createdById: auth.userId }
     case UserRole.TECHNICIAN:
-      return { createdById: { not: null } }
+      return {
+        OR: [
+          { assignedTechnicianId: auth.userId },
+          { assignedTechnicianId: null, createdById: { not: null } },
+        ],
+      }
     case UserRole.ADMIN:
       return {}
     default:

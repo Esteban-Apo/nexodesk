@@ -217,7 +217,12 @@ export type UserWhereInput = {
   sessions?: Prisma.SessionListRelationFilter
   identities?: Prisma.AuthIdentityListRelationFilter
   createdTickets?: Prisma.TicketListRelationFilter
+  assignedTickets?: Prisma.TicketListRelationFilter
   activities?: Prisma.TicketActivityListRelationFilter
+  assignedFromActivities?: Prisma.TicketActivityListRelationFilter
+  assignedToActivities?: Prisma.TicketActivityListRelationFilter
+  administrativeActions?: Prisma.UserActivityListRelationFilter
+  administrativeHistory?: Prisma.UserActivityListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -233,7 +238,12 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   identities?: Prisma.AuthIdentityOrderByRelationAggregateInput
   createdTickets?: Prisma.TicketOrderByRelationAggregateInput
+  assignedTickets?: Prisma.TicketOrderByRelationAggregateInput
   activities?: Prisma.TicketActivityOrderByRelationAggregateInput
+  assignedFromActivities?: Prisma.TicketActivityOrderByRelationAggregateInput
+  assignedToActivities?: Prisma.TicketActivityOrderByRelationAggregateInput
+  administrativeActions?: Prisma.UserActivityOrderByRelationAggregateInput
+  administrativeHistory?: Prisma.UserActivityOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -252,7 +262,12 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.SessionListRelationFilter
   identities?: Prisma.AuthIdentityListRelationFilter
   createdTickets?: Prisma.TicketListRelationFilter
+  assignedTickets?: Prisma.TicketListRelationFilter
   activities?: Prisma.TicketActivityListRelationFilter
+  assignedFromActivities?: Prisma.TicketActivityListRelationFilter
+  assignedToActivities?: Prisma.TicketActivityListRelationFilter
+  administrativeActions?: Prisma.UserActivityListRelationFilter
+  administrativeHistory?: Prisma.UserActivityListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -298,7 +313,12 @@ export type UserCreateInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -314,7 +334,12 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type UserUpdateInput = {
@@ -330,7 +355,12 @@ export type UserUpdateInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -346,7 +376,12 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -489,6 +524,12 @@ export type UserCreateNestedOneWithoutCreatedTicketsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutAssignedTicketsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedTicketsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneWithoutCreatedTicketsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedTicketsInput, Prisma.UserUncheckedCreateWithoutCreatedTicketsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedTicketsInput
@@ -499,9 +540,31 @@ export type UserUpdateOneWithoutCreatedTicketsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedTicketsInput, Prisma.UserUpdateWithoutCreatedTicketsInput>, Prisma.UserUncheckedUpdateWithoutCreatedTicketsInput>
 }
 
+export type UserUpdateOneWithoutAssignedTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedTicketsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedTicketsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedTicketsInput, Prisma.UserUpdateWithoutAssignedTicketsInput>, Prisma.UserUncheckedUpdateWithoutAssignedTicketsInput>
+}
+
 export type UserCreateNestedOneWithoutActivitiesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutActivitiesInput, Prisma.UserUncheckedCreateWithoutActivitiesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutActivitiesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedFromActivitiesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedFromActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedFromActivitiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedFromActivitiesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedToActivitiesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedToActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedToActivitiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedToActivitiesInput
   connect?: Prisma.UserWhereUniqueInput
 }
 
@@ -513,6 +576,58 @@ export type UserUpdateOneWithoutActivitiesNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutActivitiesInput, Prisma.UserUpdateWithoutActivitiesInput>, Prisma.UserUncheckedUpdateWithoutActivitiesInput>
+}
+
+export type UserUpdateOneWithoutAssignedFromActivitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedFromActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedFromActivitiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedFromActivitiesInput
+  upsert?: Prisma.UserUpsertWithoutAssignedFromActivitiesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedFromActivitiesInput, Prisma.UserUpdateWithoutAssignedFromActivitiesInput>, Prisma.UserUncheckedUpdateWithoutAssignedFromActivitiesInput>
+}
+
+export type UserUpdateOneWithoutAssignedToActivitiesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedToActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedToActivitiesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedToActivitiesInput
+  upsert?: Prisma.UserUpsertWithoutAssignedToActivitiesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedToActivitiesInput, Prisma.UserUpdateWithoutAssignedToActivitiesInput>, Prisma.UserUncheckedUpdateWithoutAssignedToActivitiesInput>
+}
+
+export type UserCreateNestedOneWithoutAdministrativeActionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeActionsInput, Prisma.UserUncheckedCreateWithoutAdministrativeActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdministrativeActionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAdministrativeHistoryInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeHistoryInput, Prisma.UserUncheckedCreateWithoutAdministrativeHistoryInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdministrativeHistoryInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAdministrativeActionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeActionsInput, Prisma.UserUncheckedCreateWithoutAdministrativeActionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdministrativeActionsInput
+  upsert?: Prisma.UserUpsertWithoutAdministrativeActionsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdministrativeActionsInput, Prisma.UserUpdateWithoutAdministrativeActionsInput>, Prisma.UserUncheckedUpdateWithoutAdministrativeActionsInput>
+}
+
+export type UserUpdateOneWithoutAdministrativeHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeHistoryInput, Prisma.UserUncheckedCreateWithoutAdministrativeHistoryInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdministrativeHistoryInput
+  upsert?: Prisma.UserUpsertWithoutAdministrativeHistoryInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdministrativeHistoryInput, Prisma.UserUpdateWithoutAdministrativeHistoryInput>, Prisma.UserUncheckedUpdateWithoutAdministrativeHistoryInput>
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -527,7 +642,12 @@ export type UserCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -542,7 +662,12 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -573,7 +698,12 @@ export type UserUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -588,7 +718,12 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserCreateWithoutIdentitiesInput = {
@@ -603,7 +738,12 @@ export type UserCreateWithoutIdentitiesInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
 }
 
 export type UserUncheckedCreateWithoutIdentitiesInput = {
@@ -618,7 +758,12 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type UserCreateOrConnectWithoutIdentitiesInput = {
@@ -649,7 +794,12 @@ export type UserUpdateWithoutIdentitiesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdentitiesInput = {
@@ -664,7 +814,12 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserCreateWithoutCreatedTicketsInput = {
@@ -679,7 +834,12 @@ export type UserCreateWithoutCreatedTicketsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTicketsInput = {
@@ -694,12 +854,62 @@ export type UserUncheckedCreateWithoutCreatedTicketsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
   activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTicketsInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutCreatedTicketsInput, Prisma.UserUncheckedCreateWithoutCreatedTicketsInput>
+}
+
+export type UserCreateWithoutAssignedTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
+}
+
+export type UserUncheckedCreateWithoutAssignedTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
+}
+
+export type UserCreateOrConnectWithoutAssignedTicketsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
 }
 
 export type UserUpsertWithoutCreatedTicketsInput = {
@@ -725,7 +935,12 @@ export type UserUpdateWithoutCreatedTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
@@ -740,7 +955,63 @@ export type UserUncheckedUpdateWithoutCreatedTicketsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
   activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUpsertWithoutAssignedTicketsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedTicketsInput, Prisma.UserUncheckedUpdateWithoutAssignedTicketsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedTicketsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedTicketsInput, Prisma.UserUncheckedUpdateWithoutAssignedTicketsInput>
+}
+
+export type UserUpdateWithoutAssignedTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserCreateWithoutActivitiesInput = {
@@ -756,6 +1027,11 @@ export type UserCreateWithoutActivitiesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
 }
 
 export type UserUncheckedCreateWithoutActivitiesInput = {
@@ -771,11 +1047,106 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
   createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type UserCreateOrConnectWithoutActivitiesInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutActivitiesInput, Prisma.UserUncheckedCreateWithoutActivitiesInput>
+}
+
+export type UserCreateWithoutAssignedFromActivitiesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
+}
+
+export type UserUncheckedCreateWithoutAssignedFromActivitiesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
+}
+
+export type UserCreateOrConnectWithoutAssignedFromActivitiesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedFromActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedFromActivitiesInput>
+}
+
+export type UserCreateWithoutAssignedToActivitiesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
+}
+
+export type UserUncheckedCreateWithoutAssignedToActivitiesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
+}
+
+export type UserCreateOrConnectWithoutAssignedToActivitiesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedToActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedToActivitiesInput>
 }
 
 export type UserUpsertWithoutActivitiesInput = {
@@ -802,6 +1173,11 @@ export type UserUpdateWithoutActivitiesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivitiesInput = {
@@ -817,6 +1193,305 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
   createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUpsertWithoutAssignedFromActivitiesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedFromActivitiesInput, Prisma.UserUncheckedUpdateWithoutAssignedFromActivitiesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedFromActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedFromActivitiesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedFromActivitiesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedFromActivitiesInput, Prisma.UserUncheckedUpdateWithoutAssignedFromActivitiesInput>
+}
+
+export type UserUpdateWithoutAssignedFromActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedFromActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUpsertWithoutAssignedToActivitiesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedToActivitiesInput, Prisma.UserUncheckedUpdateWithoutAssignedToActivitiesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedToActivitiesInput, Prisma.UserUncheckedCreateWithoutAssignedToActivitiesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedToActivitiesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedToActivitiesInput, Prisma.UserUncheckedUpdateWithoutAssignedToActivitiesInput>
+}
+
+export type UserUpdateWithoutAssignedToActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedToActivitiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserCreateWithoutAdministrativeActionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeHistory?: Prisma.UserActivityCreateNestedManyWithoutSubjectInput
+}
+
+export type UserUncheckedCreateWithoutAdministrativeActionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeHistory?: Prisma.UserActivityUncheckedCreateNestedManyWithoutSubjectInput
+}
+
+export type UserCreateOrConnectWithoutAdministrativeActionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeActionsInput, Prisma.UserUncheckedCreateWithoutAdministrativeActionsInput>
+}
+
+export type UserCreateWithoutAdministrativeHistoryInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutAdministrativeHistoryInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  identities?: Prisma.AuthIdentityUncheckedCreateNestedManyWithoutUserInput
+  createdTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTickets?: Prisma.TicketUncheckedCreateNestedManyWithoutAssignedTechnicianInput
+  activities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutActorInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput
+  administrativeActions?: Prisma.UserActivityUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutAdministrativeHistoryInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeHistoryInput, Prisma.UserUncheckedCreateWithoutAdministrativeHistoryInput>
+}
+
+export type UserUpsertWithoutAdministrativeActionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdministrativeActionsInput, Prisma.UserUncheckedUpdateWithoutAdministrativeActionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeActionsInput, Prisma.UserUncheckedCreateWithoutAdministrativeActionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdministrativeActionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdministrativeActionsInput, Prisma.UserUncheckedUpdateWithoutAdministrativeActionsInput>
+}
+
+export type UserUpdateWithoutAdministrativeActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeHistory?: Prisma.UserActivityUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdministrativeActionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeHistory?: Prisma.UserActivityUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type UserUpsertWithoutAdministrativeHistoryInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdministrativeHistoryInput, Prisma.UserUncheckedUpdateWithoutAdministrativeHistoryInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdministrativeHistoryInput, Prisma.UserUncheckedCreateWithoutAdministrativeHistoryInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdministrativeHistoryInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdministrativeHistoryInput, Prisma.UserUncheckedUpdateWithoutAdministrativeHistoryInput>
+}
+
+export type UserUpdateWithoutAdministrativeHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdministrativeHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  identities?: Prisma.AuthIdentityUncheckedUpdateManyWithoutUserNestedInput
+  createdTickets?: Prisma.TicketUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTickets?: Prisma.TicketUncheckedUpdateManyWithoutAssignedTechnicianNestedInput
+  activities?: Prisma.TicketActivityUncheckedUpdateManyWithoutActorNestedInput
+  assignedFromActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput
+  assignedToActivities?: Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput
+  administrativeActions?: Prisma.UserActivityUncheckedUpdateManyWithoutActorNestedInput
 }
 
 
@@ -828,14 +1503,24 @@ export type UserCountOutputType = {
   sessions: number
   identities: number
   createdTickets: number
+  assignedTickets: number
   activities: number
+  assignedFromActivities: number
+  assignedToActivities: number
+  administrativeActions: number
+  administrativeHistory: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   identities?: boolean | UserCountOutputTypeCountIdentitiesArgs
   createdTickets?: boolean | UserCountOutputTypeCountCreatedTicketsArgs
+  assignedTickets?: boolean | UserCountOutputTypeCountAssignedTicketsArgs
   activities?: boolean | UserCountOutputTypeCountActivitiesArgs
+  assignedFromActivities?: boolean | UserCountOutputTypeCountAssignedFromActivitiesArgs
+  assignedToActivities?: boolean | UserCountOutputTypeCountAssignedToActivitiesArgs
+  administrativeActions?: boolean | UserCountOutputTypeCountAdministrativeActionsArgs
+  administrativeHistory?: boolean | UserCountOutputTypeCountAdministrativeHistoryArgs
 }
 
 /**
@@ -872,8 +1557,43 @@ export type UserCountOutputTypeCountCreatedTicketsArgs<ExtArgs extends runtime.T
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountAssignedTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TicketWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TicketActivityWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedFromActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TicketActivityWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedToActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TicketActivityWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdministrativeActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserActivityWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdministrativeHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserActivityWhereInput
 }
 
 
@@ -890,7 +1610,12 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
+  assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   activities?: boolean | Prisma.User$activitiesArgs<ExtArgs>
+  assignedFromActivities?: boolean | Prisma.User$assignedFromActivitiesArgs<ExtArgs>
+  assignedToActivities?: boolean | Prisma.User$assignedToActivitiesArgs<ExtArgs>
+  administrativeActions?: boolean | Prisma.User$administrativeActionsArgs<ExtArgs>
+  administrativeHistory?: boolean | Prisma.User$administrativeHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -935,7 +1660,12 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   createdTickets?: boolean | Prisma.User$createdTicketsArgs<ExtArgs>
+  assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   activities?: boolean | Prisma.User$activitiesArgs<ExtArgs>
+  assignedFromActivities?: boolean | Prisma.User$assignedFromActivitiesArgs<ExtArgs>
+  assignedToActivities?: boolean | Prisma.User$assignedToActivitiesArgs<ExtArgs>
+  administrativeActions?: boolean | Prisma.User$administrativeActionsArgs<ExtArgs>
+  administrativeHistory?: boolean | Prisma.User$administrativeHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -947,7 +1677,12 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     identities: Prisma.$AuthIdentityPayload<ExtArgs>[]
     createdTickets: Prisma.$TicketPayload<ExtArgs>[]
+    assignedTickets: Prisma.$TicketPayload<ExtArgs>[]
     activities: Prisma.$TicketActivityPayload<ExtArgs>[]
+    assignedFromActivities: Prisma.$TicketActivityPayload<ExtArgs>[]
+    assignedToActivities: Prisma.$TicketActivityPayload<ExtArgs>[]
+    administrativeActions: Prisma.$UserActivityPayload<ExtArgs>[]
+    administrativeHistory: Prisma.$UserActivityPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1356,7 +2091,12 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   identities<T extends Prisma.User$identitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$identitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthIdentityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdTickets<T extends Prisma.User$createdTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedTickets<T extends Prisma.User$assignedTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activities<T extends Prisma.User$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedFromActivities<T extends Prisma.User$assignedFromActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedFromActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedToActivities<T extends Prisma.User$assignedToActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedToActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  administrativeActions<T extends Prisma.User$administrativeActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$administrativeActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  administrativeHistory<T extends Prisma.User$administrativeHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$administrativeHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1860,6 +2600,30 @@ export type User$createdTicketsArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
+ * User.assignedTickets
+ */
+export type User$assignedTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Ticket
+   */
+  select?: Prisma.TicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Ticket
+   */
+  omit?: Prisma.TicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TicketInclude<ExtArgs> | null
+  where?: Prisma.TicketWhereInput
+  orderBy?: Prisma.TicketOrderByWithRelationInput | Prisma.TicketOrderByWithRelationInput[]
+  cursor?: Prisma.TicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TicketScalarFieldEnum | Prisma.TicketScalarFieldEnum[]
+}
+
+/**
  * User.activities
  */
 export type User$activitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1881,6 +2645,102 @@ export type User$activitiesArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.TicketActivityScalarFieldEnum | Prisma.TicketActivityScalarFieldEnum[]
+}
+
+/**
+ * User.assignedFromActivities
+ */
+export type User$assignedFromActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TicketActivity
+   */
+  select?: Prisma.TicketActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TicketActivity
+   */
+  omit?: Prisma.TicketActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TicketActivityInclude<ExtArgs> | null
+  where?: Prisma.TicketActivityWhereInput
+  orderBy?: Prisma.TicketActivityOrderByWithRelationInput | Prisma.TicketActivityOrderByWithRelationInput[]
+  cursor?: Prisma.TicketActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TicketActivityScalarFieldEnum | Prisma.TicketActivityScalarFieldEnum[]
+}
+
+/**
+ * User.assignedToActivities
+ */
+export type User$assignedToActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TicketActivity
+   */
+  select?: Prisma.TicketActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TicketActivity
+   */
+  omit?: Prisma.TicketActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TicketActivityInclude<ExtArgs> | null
+  where?: Prisma.TicketActivityWhereInput
+  orderBy?: Prisma.TicketActivityOrderByWithRelationInput | Prisma.TicketActivityOrderByWithRelationInput[]
+  cursor?: Prisma.TicketActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TicketActivityScalarFieldEnum | Prisma.TicketActivityScalarFieldEnum[]
+}
+
+/**
+ * User.administrativeActions
+ */
+export type User$administrativeActionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserActivity
+   */
+  select?: Prisma.UserActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserActivity
+   */
+  omit?: Prisma.UserActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserActivityInclude<ExtArgs> | null
+  where?: Prisma.UserActivityWhereInput
+  orderBy?: Prisma.UserActivityOrderByWithRelationInput | Prisma.UserActivityOrderByWithRelationInput[]
+  cursor?: Prisma.UserActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserActivityScalarFieldEnum | Prisma.UserActivityScalarFieldEnum[]
+}
+
+/**
+ * User.administrativeHistory
+ */
+export type User$administrativeHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserActivity
+   */
+  select?: Prisma.UserActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserActivity
+   */
+  omit?: Prisma.UserActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserActivityInclude<ExtArgs> | null
+  where?: Prisma.UserActivityWhereInput
+  orderBy?: Prisma.UserActivityOrderByWithRelationInput | Prisma.UserActivityOrderByWithRelationInput[]
+  cursor?: Prisma.UserActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserActivityScalarFieldEnum | Prisma.UserActivityScalarFieldEnum[]
 }
 
 /**

@@ -42,3 +42,8 @@ export type Ticket = Prisma.TicketModel
  *
  */
 export type TicketActivity = Prisma.TicketActivityModel
+/**
+ * Model UserActivity
+ *
+ */
+export type UserActivity = Prisma.UserActivityModel

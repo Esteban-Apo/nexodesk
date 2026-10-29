@@ -55,7 +55,8 @@ export const ModelName = {
   Session: 'Session',
   AuthIdentity: 'AuthIdentity',
   Ticket: 'Ticket',
-  TicketActivity: 'TicketActivity'
+  TicketActivity: 'TicketActivity',
+  UserActivity: 'UserActivity'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -122,7 +123,8 @@ export const TicketScalarFieldEnum = {
   priority: 'priority',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  createdById: 'createdById'
+  createdById: 'createdById',
+  assignedTechnicianId: 'assignedTechnicianId'
 } as const
 
 export type TicketScalarFieldEnum = (typeof TicketScalarFieldEnum)[keyof typeof TicketScalarFieldEnum]
@@ -131,13 +133,31 @@ export type TicketScalarFieldEnum = (typeof TicketScalarFieldEnum)[keyof typeof 
 export const TicketActivityScalarFieldEnum = {
   id: 'id',
   ticketId: 'ticketId',
+  type: 'type',
   fromStatus: 'fromStatus',
   toStatus: 'toStatus',
+  fromAssigneeId: 'fromAssigneeId',
+  toAssigneeId: 'toAssigneeId',
   createdAt: 'createdAt',
   actorUserId: 'actorUserId'
 } as const
 
 export type TicketActivityScalarFieldEnum = (typeof TicketActivityScalarFieldEnum)[keyof typeof TicketActivityScalarFieldEnum]
+
+
+export const UserActivityScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  actorUserId: 'actorUserId',
+  subjectUserId: 'subjectUserId',
+  fromRole: 'fromRole',
+  toRole: 'toRole',
+  fromIsActive: 'fromIsActive',
+  toIsActive: 'toIsActive',
+  createdAt: 'createdAt'
+} as const
+
+export type UserActivityScalarFieldEnum = (typeof UserActivityScalarFieldEnum)[keyof typeof UserActivityScalarFieldEnum]
 
 
 export const SortOrder = {

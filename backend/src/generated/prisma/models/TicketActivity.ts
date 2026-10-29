@@ -27,8 +27,11 @@ export type AggregateTicketActivity = {
 export type TicketActivityMinAggregateOutputType = {
   id: string | null
   ticketId: string | null
+  type: $Enums.TicketActivityType | null
   fromStatus: $Enums.TicketStatus | null
   toStatus: $Enums.TicketStatus | null
+  fromAssigneeId: string | null
+  toAssigneeId: string | null
   createdAt: Date | null
   actorUserId: string | null
 }
@@ -36,8 +39,11 @@ export type TicketActivityMinAggregateOutputType = {
 export type TicketActivityMaxAggregateOutputType = {
   id: string | null
   ticketId: string | null
+  type: $Enums.TicketActivityType | null
   fromStatus: $Enums.TicketStatus | null
   toStatus: $Enums.TicketStatus | null
+  fromAssigneeId: string | null
+  toAssigneeId: string | null
   createdAt: Date | null
   actorUserId: string | null
 }
@@ -45,8 +51,11 @@ export type TicketActivityMaxAggregateOutputType = {
 export type TicketActivityCountAggregateOutputType = {
   id: number
   ticketId: number
+  type: number
   fromStatus: number
   toStatus: number
+  fromAssigneeId: number
+  toAssigneeId: number
   createdAt: number
   actorUserId: number
   _all: number
@@ -56,8 +65,11 @@ export type TicketActivityCountAggregateOutputType = {
 export type TicketActivityMinAggregateInputType = {
   id?: true
   ticketId?: true
+  type?: true
   fromStatus?: true
   toStatus?: true
+  fromAssigneeId?: true
+  toAssigneeId?: true
   createdAt?: true
   actorUserId?: true
 }
@@ -65,8 +77,11 @@ export type TicketActivityMinAggregateInputType = {
 export type TicketActivityMaxAggregateInputType = {
   id?: true
   ticketId?: true
+  type?: true
   fromStatus?: true
   toStatus?: true
+  fromAssigneeId?: true
+  toAssigneeId?: true
   createdAt?: true
   actorUserId?: true
 }
@@ -74,8 +89,11 @@ export type TicketActivityMaxAggregateInputType = {
 export type TicketActivityCountAggregateInputType = {
   id?: true
   ticketId?: true
+  type?: true
   fromStatus?: true
   toStatus?: true
+  fromAssigneeId?: true
+  toAssigneeId?: true
   createdAt?: true
   actorUserId?: true
   _all?: true
@@ -156,8 +174,11 @@ export type TicketActivityGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 export type TicketActivityGroupByOutputType = {
   id: string
   ticketId: string
+  type: $Enums.TicketActivityType
   fromStatus: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus: $Enums.TicketStatus | null
+  fromAssigneeId: string | null
+  toAssigneeId: string | null
   createdAt: Date
   actorUserId: string | null
   _count: TicketActivityCountAggregateOutputType | null
@@ -186,23 +207,33 @@ export type TicketActivityWhereInput = {
   NOT?: Prisma.TicketActivityWhereInput | Prisma.TicketActivityWhereInput[]
   id?: Prisma.UuidFilter<"TicketActivity"> | string
   ticketId?: Prisma.UuidFilter<"TicketActivity"> | string
+  type?: Prisma.EnumTicketActivityTypeFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFilter<"TicketActivity"> | $Enums.TicketStatus
+  toStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
+  toAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketActivity"> | Date | string
   actorUserId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   ticket?: Prisma.XOR<Prisma.TicketScalarRelationFilter, Prisma.TicketWhereInput>
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  fromAssignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  toAssignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type TicketActivityOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   ticketId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
-  toStatus?: Prisma.SortOrder
+  toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  toAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   ticket?: Prisma.TicketOrderByWithRelationInput
   actor?: Prisma.UserOrderByWithRelationInput
+  fromAssignee?: Prisma.UserOrderByWithRelationInput
+  toAssignee?: Prisma.UserOrderByWithRelationInput
 }
 
 export type TicketActivityWhereUniqueInput = Prisma.AtLeast<{
@@ -211,19 +242,27 @@ export type TicketActivityWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.TicketActivityWhereInput[]
   NOT?: Prisma.TicketActivityWhereInput | Prisma.TicketActivityWhereInput[]
   ticketId?: Prisma.UuidFilter<"TicketActivity"> | string
+  type?: Prisma.EnumTicketActivityTypeFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFilter<"TicketActivity"> | $Enums.TicketStatus
+  toStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
+  toAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketActivity"> | Date | string
   actorUserId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   ticket?: Prisma.XOR<Prisma.TicketScalarRelationFilter, Prisma.TicketWhereInput>
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  fromAssignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  toAssignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type TicketActivityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   ticketId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
-  toStatus?: Prisma.SortOrder
+  toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  toAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TicketActivityCountOrderByAggregateInput
@@ -237,44 +276,59 @@ export type TicketActivityScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TicketActivityScalarWhereWithAggregatesInput | Prisma.TicketActivityScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"TicketActivity"> | string
   ticketId?: Prisma.UuidWithAggregatesFilter<"TicketActivity"> | string
+  type?: Prisma.EnumTicketActivityTypeWithAggregatesFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableWithAggregatesFilter<"TicketActivity"> | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusWithAggregatesFilter<"TicketActivity"> | $Enums.TicketStatus
+  toStatus?: Prisma.EnumTicketStatusNullableWithAggregatesFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.UuidNullableWithAggregatesFilter<"TicketActivity"> | string | null
+  toAssigneeId?: Prisma.UuidNullableWithAggregatesFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TicketActivity"> | Date | string
   actorUserId?: Prisma.UuidNullableWithAggregatesFilter<"TicketActivity"> | string | null
 }
 
 export type TicketActivityCreateInput = {
   id?: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
   actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
+  fromAssignee?: Prisma.UserCreateNestedOneWithoutAssignedFromActivitiesInput
+  toAssignee?: Prisma.UserCreateNestedOneWithoutAssignedToActivitiesInput
 }
 
 export type TicketActivityUncheckedCreateInput = {
   id?: string
   ticketId: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  toAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
 }
 
 export type TicketActivityUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
   actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
+  fromAssignee?: Prisma.UserUpdateOneWithoutAssignedFromActivitiesNestedInput
+  toAssignee?: Prisma.UserUpdateOneWithoutAssignedToActivitiesNestedInput
 }
 
 export type TicketActivityUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -282,24 +336,31 @@ export type TicketActivityUncheckedUpdateInput = {
 export type TicketActivityCreateManyInput = {
   id?: string
   ticketId: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  toAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
 }
 
 export type TicketActivityUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TicketActivityUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -317,8 +378,11 @@ export type TicketActivityOrderByRelationAggregateInput = {
 export type TicketActivityCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ticketId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
+  fromAssigneeId?: Prisma.SortOrder
+  toAssigneeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrder
 }
@@ -326,8 +390,11 @@ export type TicketActivityCountOrderByAggregateInput = {
 export type TicketActivityMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ticketId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
+  fromAssigneeId?: Prisma.SortOrder
+  toAssigneeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrder
 }
@@ -335,8 +402,11 @@ export type TicketActivityMaxOrderByAggregateInput = {
 export type TicketActivityMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   ticketId?: Prisma.SortOrder
+  type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
+  fromAssigneeId?: Prisma.SortOrder
+  toAssigneeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   actorUserId?: Prisma.SortOrder
 }
@@ -348,10 +418,38 @@ export type TicketActivityCreateNestedManyWithoutActorInput = {
   connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
 }
 
+export type TicketActivityCreateNestedManyWithoutFromAssigneeInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput> | Prisma.TicketActivityCreateWithoutFromAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyFromAssigneeInputEnvelope
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+}
+
+export type TicketActivityCreateNestedManyWithoutToAssigneeInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput> | Prisma.TicketActivityCreateWithoutToAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyToAssigneeInputEnvelope
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+}
+
 export type TicketActivityUncheckedCreateNestedManyWithoutActorInput = {
   create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutActorInput, Prisma.TicketActivityUncheckedCreateWithoutActorInput> | Prisma.TicketActivityCreateWithoutActorInput[] | Prisma.TicketActivityUncheckedCreateWithoutActorInput[]
   connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutActorInput | Prisma.TicketActivityCreateOrConnectWithoutActorInput[]
   createMany?: Prisma.TicketActivityCreateManyActorInputEnvelope
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+}
+
+export type TicketActivityUncheckedCreateNestedManyWithoutFromAssigneeInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput> | Prisma.TicketActivityCreateWithoutFromAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyFromAssigneeInputEnvelope
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+}
+
+export type TicketActivityUncheckedCreateNestedManyWithoutToAssigneeInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput> | Prisma.TicketActivityCreateWithoutToAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyToAssigneeInputEnvelope
   connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
 }
 
@@ -369,6 +467,34 @@ export type TicketActivityUpdateManyWithoutActorNestedInput = {
   deleteMany?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
 }
 
+export type TicketActivityUpdateManyWithoutFromAssigneeNestedInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput> | Prisma.TicketActivityCreateWithoutFromAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput[]
+  upsert?: Prisma.TicketActivityUpsertWithWhereUniqueWithoutFromAssigneeInput | Prisma.TicketActivityUpsertWithWhereUniqueWithoutFromAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyFromAssigneeInputEnvelope
+  set?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  disconnect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  delete?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  update?: Prisma.TicketActivityUpdateWithWhereUniqueWithoutFromAssigneeInput | Prisma.TicketActivityUpdateWithWhereUniqueWithoutFromAssigneeInput[]
+  updateMany?: Prisma.TicketActivityUpdateManyWithWhereWithoutFromAssigneeInput | Prisma.TicketActivityUpdateManyWithWhereWithoutFromAssigneeInput[]
+  deleteMany?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
+}
+
+export type TicketActivityUpdateManyWithoutToAssigneeNestedInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput> | Prisma.TicketActivityCreateWithoutToAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput[]
+  upsert?: Prisma.TicketActivityUpsertWithWhereUniqueWithoutToAssigneeInput | Prisma.TicketActivityUpsertWithWhereUniqueWithoutToAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyToAssigneeInputEnvelope
+  set?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  disconnect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  delete?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  update?: Prisma.TicketActivityUpdateWithWhereUniqueWithoutToAssigneeInput | Prisma.TicketActivityUpdateWithWhereUniqueWithoutToAssigneeInput[]
+  updateMany?: Prisma.TicketActivityUpdateManyWithWhereWithoutToAssigneeInput | Prisma.TicketActivityUpdateManyWithWhereWithoutToAssigneeInput[]
+  deleteMany?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
+}
+
 export type TicketActivityUncheckedUpdateManyWithoutActorNestedInput = {
   create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutActorInput, Prisma.TicketActivityUncheckedCreateWithoutActorInput> | Prisma.TicketActivityCreateWithoutActorInput[] | Prisma.TicketActivityUncheckedCreateWithoutActorInput[]
   connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutActorInput | Prisma.TicketActivityCreateOrConnectWithoutActorInput[]
@@ -380,6 +506,34 @@ export type TicketActivityUncheckedUpdateManyWithoutActorNestedInput = {
   connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
   update?: Prisma.TicketActivityUpdateWithWhereUniqueWithoutActorInput | Prisma.TicketActivityUpdateWithWhereUniqueWithoutActorInput[]
   updateMany?: Prisma.TicketActivityUpdateManyWithWhereWithoutActorInput | Prisma.TicketActivityUpdateManyWithWhereWithoutActorInput[]
+  deleteMany?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
+}
+
+export type TicketActivityUncheckedUpdateManyWithoutFromAssigneeNestedInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput> | Prisma.TicketActivityCreateWithoutFromAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutFromAssigneeInput[]
+  upsert?: Prisma.TicketActivityUpsertWithWhereUniqueWithoutFromAssigneeInput | Prisma.TicketActivityUpsertWithWhereUniqueWithoutFromAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyFromAssigneeInputEnvelope
+  set?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  disconnect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  delete?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  update?: Prisma.TicketActivityUpdateWithWhereUniqueWithoutFromAssigneeInput | Prisma.TicketActivityUpdateWithWhereUniqueWithoutFromAssigneeInput[]
+  updateMany?: Prisma.TicketActivityUpdateManyWithWhereWithoutFromAssigneeInput | Prisma.TicketActivityUpdateManyWithWhereWithoutFromAssigneeInput[]
+  deleteMany?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
+}
+
+export type TicketActivityUncheckedUpdateManyWithoutToAssigneeNestedInput = {
+  create?: Prisma.XOR<Prisma.TicketActivityCreateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput> | Prisma.TicketActivityCreateWithoutToAssigneeInput[] | Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput[]
+  connectOrCreate?: Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput | Prisma.TicketActivityCreateOrConnectWithoutToAssigneeInput[]
+  upsert?: Prisma.TicketActivityUpsertWithWhereUniqueWithoutToAssigneeInput | Prisma.TicketActivityUpsertWithWhereUniqueWithoutToAssigneeInput[]
+  createMany?: Prisma.TicketActivityCreateManyToAssigneeInputEnvelope
+  set?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  disconnect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  delete?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  connect?: Prisma.TicketActivityWhereUniqueInput | Prisma.TicketActivityWhereUniqueInput[]
+  update?: Prisma.TicketActivityUpdateWithWhereUniqueWithoutToAssigneeInput | Prisma.TicketActivityUpdateWithWhereUniqueWithoutToAssigneeInput[]
+  updateMany?: Prisma.TicketActivityUpdateManyWithWhereWithoutToAssigneeInput | Prisma.TicketActivityUpdateManyWithWhereWithoutToAssigneeInput[]
   deleteMany?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
 }
 
@@ -425,23 +579,33 @@ export type TicketActivityUncheckedUpdateManyWithoutTicketNestedInput = {
   deleteMany?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
 }
 
+export type EnumTicketActivityTypeFieldUpdateOperationsInput = {
+  set?: $Enums.TicketActivityType
+}
+
 export type NullableEnumTicketStatusFieldUpdateOperationsInput = {
   set?: $Enums.TicketStatus | null
 }
 
 export type TicketActivityCreateWithoutActorInput = {
   id?: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
+  fromAssignee?: Prisma.UserCreateNestedOneWithoutAssignedFromActivitiesInput
+  toAssignee?: Prisma.UserCreateNestedOneWithoutAssignedToActivitiesInput
 }
 
 export type TicketActivityUncheckedCreateWithoutActorInput = {
   id?: string
   ticketId: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  toAssigneeId?: string | null
   createdAt?: Date | string
 }
 
@@ -452,6 +616,70 @@ export type TicketActivityCreateOrConnectWithoutActorInput = {
 
 export type TicketActivityCreateManyActorInputEnvelope = {
   data: Prisma.TicketActivityCreateManyActorInput | Prisma.TicketActivityCreateManyActorInput[]
+  skipDuplicates?: boolean
+}
+
+export type TicketActivityCreateWithoutFromAssigneeInput = {
+  id?: string
+  type?: $Enums.TicketActivityType
+  fromStatus?: $Enums.TicketStatus | null
+  toStatus?: $Enums.TicketStatus | null
+  createdAt?: Date | string
+  ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
+  actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
+  toAssignee?: Prisma.UserCreateNestedOneWithoutAssignedToActivitiesInput
+}
+
+export type TicketActivityUncheckedCreateWithoutFromAssigneeInput = {
+  id?: string
+  ticketId: string
+  type?: $Enums.TicketActivityType
+  fromStatus?: $Enums.TicketStatus | null
+  toStatus?: $Enums.TicketStatus | null
+  toAssigneeId?: string | null
+  createdAt?: Date | string
+  actorUserId?: string | null
+}
+
+export type TicketActivityCreateOrConnectWithoutFromAssigneeInput = {
+  where: Prisma.TicketActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.TicketActivityCreateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput>
+}
+
+export type TicketActivityCreateManyFromAssigneeInputEnvelope = {
+  data: Prisma.TicketActivityCreateManyFromAssigneeInput | Prisma.TicketActivityCreateManyFromAssigneeInput[]
+  skipDuplicates?: boolean
+}
+
+export type TicketActivityCreateWithoutToAssigneeInput = {
+  id?: string
+  type?: $Enums.TicketActivityType
+  fromStatus?: $Enums.TicketStatus | null
+  toStatus?: $Enums.TicketStatus | null
+  createdAt?: Date | string
+  ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
+  actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
+  fromAssignee?: Prisma.UserCreateNestedOneWithoutAssignedFromActivitiesInput
+}
+
+export type TicketActivityUncheckedCreateWithoutToAssigneeInput = {
+  id?: string
+  ticketId: string
+  type?: $Enums.TicketActivityType
+  fromStatus?: $Enums.TicketStatus | null
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  createdAt?: Date | string
+  actorUserId?: string | null
+}
+
+export type TicketActivityCreateOrConnectWithoutToAssigneeInput = {
+  where: Prisma.TicketActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.TicketActivityCreateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput>
+}
+
+export type TicketActivityCreateManyToAssigneeInputEnvelope = {
+  data: Prisma.TicketActivityCreateManyToAssigneeInput | Prisma.TicketActivityCreateManyToAssigneeInput[]
   skipDuplicates?: boolean
 }
 
@@ -477,24 +705,65 @@ export type TicketActivityScalarWhereInput = {
   NOT?: Prisma.TicketActivityScalarWhereInput | Prisma.TicketActivityScalarWhereInput[]
   id?: Prisma.UuidFilter<"TicketActivity"> | string
   ticketId?: Prisma.UuidFilter<"TicketActivity"> | string
+  type?: Prisma.EnumTicketActivityTypeFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFilter<"TicketActivity"> | $Enums.TicketStatus
+  toStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
+  toAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketActivity"> | Date | string
   actorUserId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
 }
 
+export type TicketActivityUpsertWithWhereUniqueWithoutFromAssigneeInput = {
+  where: Prisma.TicketActivityWhereUniqueInput
+  update: Prisma.XOR<Prisma.TicketActivityUpdateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedUpdateWithoutFromAssigneeInput>
+  create: Prisma.XOR<Prisma.TicketActivityCreateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutFromAssigneeInput>
+}
+
+export type TicketActivityUpdateWithWhereUniqueWithoutFromAssigneeInput = {
+  where: Prisma.TicketActivityWhereUniqueInput
+  data: Prisma.XOR<Prisma.TicketActivityUpdateWithoutFromAssigneeInput, Prisma.TicketActivityUncheckedUpdateWithoutFromAssigneeInput>
+}
+
+export type TicketActivityUpdateManyWithWhereWithoutFromAssigneeInput = {
+  where: Prisma.TicketActivityScalarWhereInput
+  data: Prisma.XOR<Prisma.TicketActivityUpdateManyMutationInput, Prisma.TicketActivityUncheckedUpdateManyWithoutFromAssigneeInput>
+}
+
+export type TicketActivityUpsertWithWhereUniqueWithoutToAssigneeInput = {
+  where: Prisma.TicketActivityWhereUniqueInput
+  update: Prisma.XOR<Prisma.TicketActivityUpdateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedUpdateWithoutToAssigneeInput>
+  create: Prisma.XOR<Prisma.TicketActivityCreateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedCreateWithoutToAssigneeInput>
+}
+
+export type TicketActivityUpdateWithWhereUniqueWithoutToAssigneeInput = {
+  where: Prisma.TicketActivityWhereUniqueInput
+  data: Prisma.XOR<Prisma.TicketActivityUpdateWithoutToAssigneeInput, Prisma.TicketActivityUncheckedUpdateWithoutToAssigneeInput>
+}
+
+export type TicketActivityUpdateManyWithWhereWithoutToAssigneeInput = {
+  where: Prisma.TicketActivityScalarWhereInput
+  data: Prisma.XOR<Prisma.TicketActivityUpdateManyMutationInput, Prisma.TicketActivityUncheckedUpdateManyWithoutToAssigneeInput>
+}
+
 export type TicketActivityCreateWithoutTicketInput = {
   id?: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
   createdAt?: Date | string
   actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
+  fromAssignee?: Prisma.UserCreateNestedOneWithoutAssignedFromActivitiesInput
+  toAssignee?: Prisma.UserCreateNestedOneWithoutAssignedToActivitiesInput
 }
 
 export type TicketActivityUncheckedCreateWithoutTicketInput = {
   id?: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  toAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
 }
@@ -528,63 +797,175 @@ export type TicketActivityUpdateManyWithWhereWithoutTicketInput = {
 export type TicketActivityCreateManyActorInput = {
   id?: string
   ticketId: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  toAssigneeId?: string | null
   createdAt?: Date | string
+}
+
+export type TicketActivityCreateManyFromAssigneeInput = {
+  id?: string
+  ticketId: string
+  type?: $Enums.TicketActivityType
+  fromStatus?: $Enums.TicketStatus | null
+  toStatus?: $Enums.TicketStatus | null
+  toAssigneeId?: string | null
+  createdAt?: Date | string
+  actorUserId?: string | null
+}
+
+export type TicketActivityCreateManyToAssigneeInput = {
+  id?: string
+  ticketId: string
+  type?: $Enums.TicketActivityType
+  fromStatus?: $Enums.TicketStatus | null
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  createdAt?: Date | string
+  actorUserId?: string | null
 }
 
 export type TicketActivityUpdateWithoutActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
+  fromAssignee?: Prisma.UserUpdateOneWithoutAssignedFromActivitiesNestedInput
+  toAssignee?: Prisma.UserUpdateOneWithoutAssignedToActivitiesNestedInput
 }
 
 export type TicketActivityUncheckedUpdateWithoutActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TicketActivityUncheckedUpdateManyWithoutActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TicketActivityUpdateWithoutFromAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
+  fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
+  actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
+  toAssignee?: Prisma.UserUpdateOneWithoutAssignedToActivitiesNestedInput
+}
+
+export type TicketActivityUncheckedUpdateWithoutFromAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
+  fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type TicketActivityUncheckedUpdateManyWithoutFromAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
+  fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type TicketActivityUpdateWithoutToAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
+  fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
+  actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
+  fromAssignee?: Prisma.UserUpdateOneWithoutAssignedFromActivitiesNestedInput
+}
+
+export type TicketActivityUncheckedUpdateWithoutToAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
+  fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type TicketActivityUncheckedUpdateManyWithoutToAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ticketId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
+  fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TicketActivityCreateManyTicketInput = {
   id?: string
+  type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
-  toStatus: $Enums.TicketStatus
+  toStatus?: $Enums.TicketStatus | null
+  fromAssigneeId?: string | null
+  toAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
 }
 
 export type TicketActivityUpdateWithoutTicketInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
+  fromAssignee?: Prisma.UserUpdateOneWithoutAssignedFromActivitiesNestedInput
+  toAssignee?: Prisma.UserUpdateOneWithoutAssignedToActivitiesNestedInput
 }
 
 export type TicketActivityUncheckedUpdateWithoutTicketInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TicketActivityUncheckedUpdateManyWithoutTicketInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
-  toStatus?: Prisma.EnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus
+  toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -594,57 +975,81 @@ export type TicketActivityUncheckedUpdateManyWithoutTicketInput = {
 export type TicketActivitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   ticketId?: boolean
+  type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromAssigneeId?: boolean
+  toAssigneeId?: boolean
   createdAt?: boolean
   actorUserId?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.TicketActivity$actorArgs<ExtArgs>
+  fromAssignee?: boolean | Prisma.TicketActivity$fromAssigneeArgs<ExtArgs>
+  toAssignee?: boolean | Prisma.TicketActivity$toAssigneeArgs<ExtArgs>
 }, ExtArgs["result"]["ticketActivity"]>
 
 export type TicketActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   ticketId?: boolean
+  type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromAssigneeId?: boolean
+  toAssigneeId?: boolean
   createdAt?: boolean
   actorUserId?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.TicketActivity$actorArgs<ExtArgs>
+  fromAssignee?: boolean | Prisma.TicketActivity$fromAssigneeArgs<ExtArgs>
+  toAssignee?: boolean | Prisma.TicketActivity$toAssigneeArgs<ExtArgs>
 }, ExtArgs["result"]["ticketActivity"]>
 
 export type TicketActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   ticketId?: boolean
+  type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromAssigneeId?: boolean
+  toAssigneeId?: boolean
   createdAt?: boolean
   actorUserId?: boolean
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.TicketActivity$actorArgs<ExtArgs>
+  fromAssignee?: boolean | Prisma.TicketActivity$fromAssigneeArgs<ExtArgs>
+  toAssignee?: boolean | Prisma.TicketActivity$toAssigneeArgs<ExtArgs>
 }, ExtArgs["result"]["ticketActivity"]>
 
 export type TicketActivitySelectScalar = {
   id?: boolean
   ticketId?: boolean
+  type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromAssigneeId?: boolean
+  toAssigneeId?: boolean
   createdAt?: boolean
   actorUserId?: boolean
 }
 
-export type TicketActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "fromStatus" | "toStatus" | "createdAt" | "actorUserId", ExtArgs["result"]["ticketActivity"]>
+export type TicketActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "type" | "fromStatus" | "toStatus" | "fromAssigneeId" | "toAssigneeId" | "createdAt" | "actorUserId", ExtArgs["result"]["ticketActivity"]>
 export type TicketActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.TicketActivity$actorArgs<ExtArgs>
+  fromAssignee?: boolean | Prisma.TicketActivity$fromAssigneeArgs<ExtArgs>
+  toAssignee?: boolean | Prisma.TicketActivity$toAssigneeArgs<ExtArgs>
 }
 export type TicketActivityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.TicketActivity$actorArgs<ExtArgs>
+  fromAssignee?: boolean | Prisma.TicketActivity$fromAssigneeArgs<ExtArgs>
+  toAssignee?: boolean | Prisma.TicketActivity$toAssigneeArgs<ExtArgs>
 }
 export type TicketActivityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.TicketActivity$actorArgs<ExtArgs>
+  fromAssignee?: boolean | Prisma.TicketActivity$fromAssigneeArgs<ExtArgs>
+  toAssignee?: boolean | Prisma.TicketActivity$toAssigneeArgs<ExtArgs>
 }
 
 export type $TicketActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -652,12 +1057,17 @@ export type $TicketActivityPayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     ticket: Prisma.$TicketPayload<ExtArgs>
     actor: Prisma.$UserPayload<ExtArgs> | null
+    fromAssignee: Prisma.$UserPayload<ExtArgs> | null
+    toAssignee: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     ticketId: string
+    type: $Enums.TicketActivityType
     fromStatus: $Enums.TicketStatus | null
-    toStatus: $Enums.TicketStatus
+    toStatus: $Enums.TicketStatus | null
+    fromAssigneeId: string | null
+    toAssigneeId: string | null
     createdAt: Date
     actorUserId: string | null
   }, ExtArgs["result"]["ticketActivity"]>
@@ -1056,6 +1466,8 @@ export interface Prisma__TicketActivityClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   ticket<T extends Prisma.TicketDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TicketDefaultArgs<ExtArgs>>): Prisma.Prisma__TicketClient<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   actor<T extends Prisma.TicketActivity$actorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TicketActivity$actorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  fromAssignee<T extends Prisma.TicketActivity$fromAssigneeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TicketActivity$fromAssigneeArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  toAssignee<T extends Prisma.TicketActivity$toAssigneeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TicketActivity$toAssigneeArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1087,8 +1499,11 @@ export interface Prisma__TicketActivityClient<T, Null = never, ExtArgs extends r
 export interface TicketActivityFieldRefs {
   readonly id: Prisma.FieldRef<"TicketActivity", 'String'>
   readonly ticketId: Prisma.FieldRef<"TicketActivity", 'String'>
+  readonly type: Prisma.FieldRef<"TicketActivity", 'TicketActivityType'>
   readonly fromStatus: Prisma.FieldRef<"TicketActivity", 'TicketStatus'>
   readonly toStatus: Prisma.FieldRef<"TicketActivity", 'TicketStatus'>
+  readonly fromAssigneeId: Prisma.FieldRef<"TicketActivity", 'String'>
+  readonly toAssigneeId: Prisma.FieldRef<"TicketActivity", 'String'>
   readonly createdAt: Prisma.FieldRef<"TicketActivity", 'DateTime'>
   readonly actorUserId: Prisma.FieldRef<"TicketActivity", 'String'>
 }
@@ -1495,6 +1910,44 @@ export type TicketActivityDeleteManyArgs<ExtArgs extends runtime.Types.Extension
  * TicketActivity.actor
  */
 export type TicketActivity$actorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * TicketActivity.fromAssignee
+ */
+export type TicketActivity$fromAssigneeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * TicketActivity.toAssignee
+ */
+export type TicketActivity$toAssigneeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

@@ -2,6 +2,7 @@ export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3
   /\/$/,
   '',
 )
+export const SESSION_EXPIRED_EVENT = 'nexodesk:session-expired'
 
 export class ApiError extends Error {
   readonly status?: number

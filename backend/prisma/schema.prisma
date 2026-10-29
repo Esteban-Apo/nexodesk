@@ -27,6 +27,20 @@ enum UserRole {
   TECHNICIAN
 }
 
+enum TicketActivityType {
+  CREATED
+  STATUS_CHANGED
+  ASSIGNED
+  UNASSIGNED
+}
+
+enum UserActivityType {
+  CREATED
+  ROLE_CHANGED
+  ACTIVATED
+  DEACTIVATED
+}
+
 model User {
   id              String           @id @default(uuid()) @db.Uuid
   name            String           @db.VarChar(120)
@@ -40,7 +54,12 @@ model User {
   sessions        Session[]
   identities      AuthIdentity[]
   createdTickets  Ticket[]         @relation("TicketCreator")
+  assignedTickets Ticket[]         @relation("TicketAssignee")
   activities      TicketActivity[] @relation("ActivityActor")
+  assignedFromActivities TicketActivity[] @relation("ActivityFromAssignee")
+  assignedToActivities   TicketActivity[] @relation("ActivityToAssignee")
+  administrativeActions  UserActivity[]   @relation("UserActivityActor")
+  administrativeHistory  UserActivity[]   @relation("UserActivitySubject")
 }
 
 model Session {
@@ -79,22 +98,49 @@ model Ticket {
   updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
   createdById String?        @db.Uuid
   createdBy   User?          @relation("TicketCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  assignedTechnicianId String? @db.Uuid
+  assignedTechnician   User?   @relation("TicketAssignee", fields: [assignedTechnicianId], references: [id], onDelete: SetNull)
   activities  TicketActivity[]
 
   @@index([status, createdAt])
   @@index([createdById])
+  @@index([assignedTechnicianId, createdAt])
 }
 
 model TicketActivity {
-  id           String       @id @default(uuid()) @db.Uuid
-  ticketId     String       @db.Uuid
-  fromStatus   TicketStatus?
-  toStatus     TicketStatus
-  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
-  actorUserId  String?      @db.Uuid
-  ticket       Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  actor        User?        @relation("ActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  id             String             @id @default(uuid()) @db.Uuid
+  ticketId       String             @db.Uuid
+  type           TicketActivityType @default(STATUS_CHANGED)
+  fromStatus     TicketStatus?
+  toStatus       TicketStatus?
+  fromAssigneeId String?            @db.Uuid
+  toAssigneeId   String?            @db.Uuid
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  actorUserId    String?            @db.Uuid
+  ticket         Ticket             @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor          User?              @relation("ActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  fromAssignee   User?              @relation("ActivityFromAssignee", fields: [fromAssigneeId], references: [id], onDelete: SetNull)
+  toAssignee     User?              @relation("ActivityToAssignee", fields: [toAssigneeId], references: [id], onDelete: SetNull)
 
   @@index([ticketId, createdAt])
   @@index([actorUserId])
+  @@index([fromAssigneeId])
+  @@index([toAssigneeId])
+}
+
+model UserActivity {
+  id            String           @id @default(uuid()) @db.Uuid
+  type          UserActivityType
+  actorUserId   String?          @db.Uuid
+  subjectUserId String?          @db.Uuid
+  fromRole      UserRole?
+  toRole        UserRole?
+  fromIsActive  Boolean?
+  toIsActive    Boolean?
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  actor         User?            @relation("UserActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  subject       User?            @relation("UserActivitySubject", fields: [subjectUserId], references: [id], onDelete: SetNull)
+
+  @@index([subjectUserId, createdAt])
+  @@index([actorUserId, createdAt])
 }

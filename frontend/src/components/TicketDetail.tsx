@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError, getConnectionErrorMessage } from '../services/api'
-import { changeTicketStatus, getTicketByCode } from '../services/tickets'
+import { getUsers, type ManagedUser } from '../services/users'
+import { assignTicket, changeTicketStatus, getTicketByCode } from '../services/tickets'
 import { priorityLabels, statusLabels, type Ticket, type TicketStatus } from '../types/ticket'
 
 type DetailState =
@@ -12,6 +13,8 @@ type DetailState =
 type TicketDetailProps = {
   code: string
   onBack: () => void
+  canChangeStatus: boolean
+  canAssign: boolean
 }
 
 const dateFormatter = new Intl.DateTimeFormat('es', {
@@ -29,18 +32,25 @@ function transitionLabel(status: TicketStatus): string {
   return status === 'IN_PROGRESS' ? 'En progreso' : statusLabels[status].toLowerCase()
 }
 
-function TicketDetail({ code, onBack }: TicketDetailProps) {
+function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetailProps) {
   const [state, setState] = useState<DetailState>({ status: 'loading' })
   const [retryNumber, setRetryNumber] = useState(0)
   const [savingStatus, setSavingStatus] = useState(false)
   const [statusError, setStatusError] = useState('')
+  const [technicians, setTechnicians] = useState<ManagedUser[]>([])
+  const [selectedTechnicianId, setSelectedTechnicianId] = useState('')
+  const [savingAssignment, setSavingAssignment] = useState(false)
+  const [assignmentError, setAssignmentError] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
 
     void getTicketByCode(code, controller.signal)
       .then((ticket) => {
-        if (!controller.signal.aborted) setState({ status: 'loaded', ticket })
+        if (!controller.signal.aborted) {
+          setSelectedTechnicianId(ticket.assignedTechnician?.id ?? '')
+          setState({ status: 'loaded', ticket })
+        }
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -54,8 +64,21 @@ function TicketDetail({ code, onBack }: TicketDetailProps) {
     return () => controller.abort()
   }, [code, retryNumber])
 
+  useEffect(() => {
+    if (!canAssign) return
+    const controller = new AbortController()
+    void getUsers({ role: 'TECHNICIAN', active: true }, controller.signal)
+      .then((users) => {
+        if (!controller.signal.aborted) setTechnicians(users)
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setAssignmentError(getConnectionErrorMessage(error))
+      })
+    return () => controller.abort()
+  }, [canAssign])
+
   async function updateStatus(status: TicketStatus) {
-    if (state.status !== 'loaded' || savingStatus) return
+    if (!canChangeStatus || state.status !== 'loaded' || savingStatus) return
     setSavingStatus(true)
     setStatusError('')
     try {
@@ -65,6 +88,21 @@ function TicketDetail({ code, onBack }: TicketDetailProps) {
       setStatusError(getConnectionErrorMessage(error))
     } finally {
       setSavingStatus(false)
+    }
+  }
+
+  async function updateAssignment() {
+    if (!canAssign || state.status !== 'loaded' || savingAssignment) return
+    setSavingAssignment(true)
+    setAssignmentError('')
+    try {
+      const ticket = await assignTicket(code, selectedTechnicianId || null)
+      setState({ status: 'loaded', ticket })
+      setSelectedTechnicianId(ticket.assignedTechnician?.id ?? '')
+    } catch (error: unknown) {
+      setAssignmentError(getConnectionErrorMessage(error))
+    } finally {
+      setSavingAssignment(false)
     }
   }
 
@@ -136,25 +174,50 @@ function TicketDetail({ code, onBack }: TicketDetailProps) {
                 {dateFormatter.format(new Date(state.ticket.createdAt))}
               </time>
             </p>
-            <div className="status-actions" aria-label="Cambiar estado del ticket">
-              <span className="status-actions-label">Cambiar estado</span>
-              {nextStatuses[state.ticket.status].length > 0 ? (
-                nextStatuses[state.ticket.status].map((status) => (
-                  <button
-                    className="secondary-button status-action"
-                    key={status}
-                    type="button"
-                    disabled={savingStatus}
-                    onClick={() => void updateStatus(status)}
-                  >
-                    {savingStatus ? 'Actualizando…' : `Pasar a ${transitionLabel(status)}`}
-                  </button>
-                ))
-              ) : (
-                <span className="status-actions-note">Este ticket no admite más cambios de estado.</span>
-              )}
-            </div>
+            {canChangeStatus && (
+              <div className="status-actions" aria-label="Cambiar estado del ticket">
+                <span className="status-actions-label">Cambiar estado</span>
+                {nextStatuses[state.ticket.status].length > 0 ? (
+                  nextStatuses[state.ticket.status].map((status) => (
+                    <button
+                      className="secondary-button status-action"
+                      key={status}
+                      type="button"
+                      disabled={savingStatus}
+                      onClick={() => void updateStatus(status)}
+                    >
+                      {savingStatus ? 'Actualizando…' : `Pasar a ${transitionLabel(status)}`}
+                    </button>
+                  ))
+                ) : (
+                  <span className="status-actions-note">Este ticket no admite más cambios de estado.</span>
+                )}
+              </div>
+            )}
             {statusError && <p className="status-error" role="alert">{statusError}</p>}
+            {canAssign && (
+              <div className="ticket-assignment" aria-label="Asignar técnico">
+                <label className="status-actions-label" htmlFor="ticket-technician">Técnico asignado</label>
+                <select
+                  id="ticket-technician"
+                  value={selectedTechnicianId}
+                  disabled={savingAssignment}
+                  onChange={(event) => setSelectedTechnicianId(event.target.value)}
+                >
+                  <option value="">Sin asignar</option>
+                  {state.ticket.assignedTechnician && !technicians.some((user) => user.id === state.ticket.assignedTechnician?.id) && (
+                    <option value={state.ticket.assignedTechnician.id}>{state.ticket.assignedTechnician.name} (no disponible)</option>
+                  )}
+                  {technicians.map((technician) => (
+                    <option key={technician.id} value={technician.id}>{technician.name}</option>
+                  ))}
+                </select>
+                <button className="secondary-button status-action" type="button" disabled={savingAssignment || selectedTechnicianId === (state.ticket.assignedTechnician?.id ?? '')} onClick={() => void updateAssignment()}>
+                  {savingAssignment ? 'Guardando…' : 'Guardar asignación'}
+                </button>
+              </div>
+            )}
+            {assignmentError && <p className="status-error" role="alert">{assignmentError}</p>}
           </section>
 
           <div className="detail-grid">
@@ -175,6 +238,10 @@ function TicketDetail({ code, onBack }: TicketDetailProps) {
                 <div>
                   <dt>Identificador</dt>
                   <dd className="ticket-id">{state.ticket.id}</dd>
+                </div>
+                <div>
+                  <dt>Técnico asignado</dt>
+                  <dd>{state.ticket.assignedTechnician?.name ?? 'Sin asignar'}</dd>
                 </div>
                 <div>
                   <dt>Fecha de creación</dt>
@@ -204,10 +271,20 @@ function TicketDetail({ code, onBack }: TicketDetailProps) {
                     <span className="activity-marker" aria-hidden="true" />
                     <div>
                       <p>
-                        {activity.fromStatus
-                          ? <>Estado cambiado de <strong>{statusLabels[activity.fromStatus]}</strong> a <strong>{statusLabels[activity.toStatus]}</strong></>
-                          : <>Solicitud creada con estado <strong>{statusLabels[activity.toStatus]}</strong></>}
+                        {activity.type === 'CREATED' && (
+                          <>Solicitud creada{activity.toStatus ? <> con estado <strong>{statusLabels[activity.toStatus]}</strong></> : ''}</>
+                        )}
+                        {activity.type === 'STATUS_CHANGED' && activity.fromStatus && activity.toStatus && (
+                          <>Estado cambiado de <strong>{statusLabels[activity.fromStatus]}</strong> a <strong>{statusLabels[activity.toStatus]}</strong></>
+                        )}
+                        {activity.type === 'ASSIGNED' && (
+                          <>Ticket asignado{activity.fromAssignee ? <> de <strong>{activity.fromAssignee.name}</strong></> : ''} a <strong>{activity.toAssignee?.name ?? 'un técnico'}</strong></>
+                        )}
+                        {activity.type === 'UNASSIGNED' && (
+                          <>Asignación retirada{activity.fromAssignee ? ` de ${activity.fromAssignee.name}` : ''}.</>
+                        )}
                       </p>
+                      {activity.actor && <p className="activity-actor">Por {activity.actor.name}</p>}
                       <time dateTime={activity.createdAt}>
                         {dateFormatter.format(new Date(activity.createdAt))}
                       </time>

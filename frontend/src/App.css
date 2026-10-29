@@ -15,6 +15,112 @@
   border-bottom: 1px solid var(--border);
 }
 
+.topbar-actions,
+.account-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-name {
+  max-width: 220px;
+  overflow: hidden;
+  color: #737b8b;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-role {
+  color: #7068d8;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.logout-button {
+  min-height: 34px;
+  padding: 6px 10px;
+  color: #5e58bf;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  background: #fff;
+  border: 1px solid #dfddf6;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.logout-button:hover:not(:disabled) {
+  background: #f7f6ff;
+}
+
+.logout-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-nav-link {
+  color: #625bd0;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-nav-link:hover {
+  color: #4942b7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-content {
+  display: grid;
+  width: min(100% - 40px, 470px);
+  min-height: calc(100svh - 83px);
+  align-content: center;
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.login-panel {
+  padding: 30px;
+}
+
+.login-panel .panel-heading {
+  margin-bottom: 27px;
+}
+
+.login-panel h1,
+.auth-state-panel h1 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.auth-state-panel {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.auth-state-panel p {
+  margin: 0;
+  color: #788092;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.logout-message {
+  width: min(100% - 40px, 470px);
+  margin: 18px auto -30px;
+  color: #aa4141;
+  font-size: 13px;
+  text-align: center;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -182,6 +288,10 @@
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: start;
   gap: 22px;
+}
+
+.workspace-grid--list-only {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .panel {
@@ -722,6 +832,211 @@
   color: #9d3030;
 }
 
+.ticket-assignment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ticket-assignment select {
+  min-width: 190px;
+  min-height: 34px;
+  padding: 6px 9px;
+  color: #4d5363;
+  font: inherit;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid #e1e3eb;
+  border-radius: 8px;
+}
+
+.admin-create-panel,
+.admin-users-panel {
+  margin-bottom: 18px;
+}
+
+.admin-user-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-create-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.admin-users-heading {
+  margin-bottom: 20px;
+}
+
+.admin-user-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-user-item {
+  min-width: 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e8e9f0;
+  border-radius: 12px;
+}
+
+.admin-user-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.admin-user-identity {
+  display: grid;
+  min-width: 150px;
+  gap: 5px;
+}
+
+.admin-user-identity strong {
+  color: #3d4253;
+  font-size: 13px;
+}
+
+.admin-user-identity > span:not(.user-state-badge) {
+  color: #858c9b;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.user-state-badge {
+  width: fit-content;
+  padding: 4px 8px;
+  color: #7c8290;
+  font-size: 10px;
+  font-weight: 700;
+  background: #f2f3f6;
+  border-radius: 999px;
+}
+
+.user-state-badge--active {
+  color: #218052;
+  background: #eaf8f0;
+}
+
+.admin-user-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-role-control {
+  min-width: 145px;
+}
+
+.admin-role-control label {
+  color: #858c9b;
+  font-size: 10px;
+}
+
+.admin-role-control select {
+  min-height: 35px;
+  padding: 6px 9px;
+  color: #4d5363;
+  font: inherit;
+  font-size: 11px;
+  background: #fff;
+  border: 1px solid #e1e3eb;
+  border-radius: 8px;
+}
+
+.admin-small-button,
+.user-toggle-button {
+  min-height: 35px;
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.user-toggle-button {
+  color: #9d4545;
+  background: #fff;
+  border: 1px solid #f0d6d4;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.user-toggle-button:hover:not(:disabled) {
+  background: #fff5f4;
+}
+
+.user-toggle-button--activate {
+  color: #218052;
+  border-color: #cdebd9;
+}
+
+.user-toggle-button--activate:hover:not(:disabled) {
+  background: #f0faf4;
+}
+
+.user-toggle-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.admin-history-button {
+  min-height: 35px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.admin-list-state {
+  margin: 0;
+  padding: 26px 8px;
+  color: #858c9b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.admin-user-history {
+  margin-top: 14px;
+  padding: 14px 15px;
+  color: #626a7b;
+  background: #f8f8fc;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.admin-user-history > p {
+  margin: 0;
+}
+
+.admin-user-history ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.admin-user-history li {
+  padding-left: 2px;
+}
+
+.admin-user-history small {
+  display: block;
+  margin-top: 4px;
+  color: #989eac;
+  font-size: 10px;
+}
+
+.history-error {
+  color: #9d3030;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(250px, 0.9fr);
@@ -967,6 +1282,15 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .admin-user-summary {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-user-controls {
+    justify-content: flex-start;
+  }
+
   .description-panel,
   .information-panel,
   .activity-panel {
@@ -985,6 +1309,37 @@ a:focus-visible {
     min-height: 70px;
     gap: 10px;
     padding: 12px 0;
+  }
+
+  .topbar-actions {
+    gap: 7px;
+  }
+
+  .admin-nav-link {
+    font-size: 10px;
+  }
+
+  .account-controls {
+    gap: 6px;
+  }
+
+  .account-name {
+    display: none;
+  }
+
+  .logout-button {
+    min-height: 31px;
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .auth-content {
+    width: calc(100% - 32px);
+    min-height: calc(100svh - 71px);
+  }
+
+  .login-panel {
+    padding: 22px 18px;
   }
 
   .api-indicator {
@@ -1021,6 +1376,31 @@ a:focus-visible {
 
   .panel-heading h2 {
     font-size: 15px;
+  }
+
+  .admin-user-form {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .admin-create-button {
+    width: 100%;
+  }
+
+  .admin-user-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .admin-role-control {
+    grid-column: 1 / -1;
+  }
+
+  .admin-small-button,
+  .user-toggle-button,
+  .admin-history-button {
+    width: 100%;
   }
 
   .refresh-button {

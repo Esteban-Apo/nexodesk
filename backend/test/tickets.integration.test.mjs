@@ -8,6 +8,11 @@ import { Client } from 'pg'
 import { UserRole } from '../dist/generated/prisma/client.js'
 import { app } from '../dist/app.js'
 import { prisma } from '../dist/lib/prisma.js'
+import {
+  validateCreateUserInput,
+  validateUpdateUserInput,
+  wouldRemoveLastActiveAdmin,
+} from '../dist/routes/users.js'
 
 let server
 let baseUrl
@@ -18,9 +23,11 @@ const createdUserIds = []
 const fixturePassword = 'NexoDesk-Test-Only-Password-2026!'
 const fixtureEmail = `nexodesk-test-${randomUUID()}@example.test`
 const technicianEmail = `nexodesk-technician-${randomUUID()}@example.test`
+const secondTechnicianEmail = `nexodesk-technician-second-${randomUUID()}@example.test`
 const adminEmail = `nexodesk-admin-${randomUUID()}@example.test`
 let fixtureUser
 let technicianUser
+let secondTechnicianUser
 let adminUser
 const sessionsByRole = {}
 
@@ -70,6 +77,10 @@ before(async () => {
     data: { name: 'Técnico de prueba', email: technicianEmail, passwordHash, role: UserRole.TECHNICIAN },
   })
   createdUserIds.push(technicianUser.id)
+  secondTechnicianUser = await prisma.user.create({
+    data: { name: 'Segundo técnico de prueba', email: secondTechnicianEmail, passwordHash, role: UserRole.TECHNICIAN },
+  })
+  createdUserIds.push(secondTechnicianUser.id)
   adminUser = await prisma.user.create({
     data: { name: 'Administrador de prueba', email: adminEmail, passwordHash, role: UserRole.ADMIN },
   })
@@ -78,6 +89,7 @@ before(async () => {
   for (const [role, email] of [
     [UserRole.REQUESTER, fixtureEmail],
     [UserRole.TECHNICIAN, technicianEmail],
+    [`${UserRole.TECHNICIAN}-SECOND`, secondTechnicianEmail],
     [UserRole.ADMIN, adminEmail],
   ]) {
     const loginResponse = await loginAs(email, fixturePassword)
@@ -94,6 +106,14 @@ after(async () => {
       })
     }
     if (databaseAvailable && createdUserIds.length > 0) {
+      await prisma.userActivity.deleteMany({
+        where: {
+          OR: [
+            { actorUserId: { in: createdUserIds } },
+            { subjectUserId: { in: createdUserIds } },
+          ],
+        },
+      })
       await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } })
     }
   } finally {
@@ -170,6 +190,22 @@ async function patchTicketStatus(code, status, role = UserRole.TECHNICIAN) {
   })
 }
 
+async function patchTicketAssignment(code, technicianId, { role = UserRole.ADMIN, csrf = true } = {}) {
+  return fetch(`${baseUrl}/api/tickets/${encodeURIComponent(code)}/assignment`, {
+    method: 'PATCH',
+    headers: sessionHeaders({ role, csrf, 'content-type': 'application/json' }),
+    body: JSON.stringify({ technicianId }),
+  })
+}
+
+async function patchUser(id, body, { role = UserRole.ADMIN, csrf = true } = {}) {
+  return fetch(`${baseUrl}/api/users/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: sessionHeaders({ role, csrf, 'content-type': 'application/json' }),
+    body: JSON.stringify(body),
+  })
+}
+
 async function getTickets(role = UserRole.REQUESTER) {
   return fetch(`${baseUrl}/api/tickets`, { headers: sessionHeaders({ role, csrf: false }) })
 }
@@ -193,6 +229,30 @@ function canRunDatabaseTest(context) {
 
   return true
 }
+
+test('la validación de usuarios admite roles existentes y protege al último administrador', () => {
+  const created = validateCreateUserInput({
+    name: '  Ana Técnica  ',
+    email: ' ANA@example.test ',
+    password: 'Una-Contraseña-Larga-2026',
+    role: 'TECHNICIAN',
+  })
+  assert.equal(created.valid, true)
+  assert.deepEqual(created.value, {
+    name: 'Ana Técnica',
+    email: 'ana@example.test',
+    password: 'Una-Contraseña-Larga-2026',
+    role: 'TECHNICIAN',
+  })
+  assert.equal(validateCreateUserInput({ name: 'Ana', email: 'ana@example.test', password: 'Una-Contraseña-Larga-2026', role: 'OWNER' }).valid, false)
+  assert.equal(validateCreateUserInput({ name: 'Ana', email: 'ana@example.test', password: 'corta', role: 'REQUESTER' }).valid, false)
+  assert.deepEqual(validateUpdateUserInput({ isActive: false }), { valid: true, value: { isActive: false } })
+  assert.equal(validateUpdateUserInput({ role: 'OWNER' }).valid, false)
+  assert.equal(wouldRemoveLastActiveAdmin(1, UserRole.ADMIN, true, UserRole.ADMIN, false), true)
+  assert.equal(wouldRemoveLastActiveAdmin(1, UserRole.ADMIN, true, UserRole.TECHNICIAN, true), true)
+  assert.equal(wouldRemoveLastActiveAdmin(2, UserRole.ADMIN, true, UserRole.ADMIN, false), false)
+  assert.equal(wouldRemoveLastActiveAdmin(1, UserRole.TECHNICIAN, true, UserRole.ADMIN, false), false)
+})
 
 test('GET /api/health sigue respondiendo correctamente', async (context) => {
   if (!serverAvailable) {
@@ -473,7 +533,7 @@ test('POST crea el ticket y PostgreSQL lo conserva; GET lo devuelve', async (con
   )
 })
 
-test('solicitante solo ve sus tickets; técnico usa la cola compartida sin crear ni administrar usuarios', async (context) => {
+test('solicitante solo ve sus tickets y el técnico mantiene acceso a la cola compartida', async (context) => {
   if (!canRunDatabaseTest(context)) return
 
   const ownResponse = await postTicket({
@@ -524,12 +584,214 @@ test('solicitante solo ve sus tickets; técnico usa la cola compartida sin crear
     headers: sessionHeaders({ role: UserRole.TECHNICIAN, 'content-type': 'application/json' }),
     body: JSON.stringify({ name: 'No debe crearse', email: `blocked-${randomUUID()}@example.test` }),
   })
-  assert.equal(userAdministration.status, 404)
+  assert.equal(userAdministration.status, 403)
 
   const adminListResponse = await getTickets(UserRole.ADMIN)
   const adminTickets = await adminListResponse.json()
   assert.ok(adminTickets.some((ticket) => ticket.id === ownTicket.id))
   assert.ok(adminTickets.some((ticket) => ticket.id === otherTicket.id))
+})
+
+test('las operaciones de usuarios exigen sesión ADMIN y CSRF en las escrituras', async (context) => {
+  if (!canRunDatabaseTest(context)) return
+
+  assert.equal((await fetch(`${baseUrl}/api/users`)).status, 401)
+  assert.equal((await fetch(`${baseUrl}/api/users`, {
+    headers: sessionHeaders({ role: UserRole.REQUESTER, csrf: false }),
+  })).status, 403)
+  assert.equal((await fetch(`${baseUrl}/api/users`, {
+    headers: sessionHeaders({ role: UserRole.TECHNICIAN, csrf: false }),
+  })).status, 403)
+
+  const missingCsrf = await fetch(`${baseUrl}/api/users`, {
+    method: 'POST',
+    headers: sessionHeaders({ role: UserRole.ADMIN, csrf: false, 'content-type': 'application/json' }),
+    body: JSON.stringify({ name: 'No crear', email: `blocked-${randomUUID()}@example.test`, password: fixturePassword }),
+  })
+  assert.equal(missingCsrf.status, 403)
+
+  const adminList = await fetch(`${baseUrl}/api/users`, {
+    headers: sessionHeaders({ role: UserRole.ADMIN, csrf: false }),
+  })
+  const users = await adminList.json()
+  assert.equal(adminList.status, 200)
+  assert.ok(users.some((user) => user.id === fixtureUser.id))
+  assert.ok(users.every((user) => typeof user.passwordHash === 'undefined' && typeof user.tokenHash === 'undefined'))
+})
+
+test('ADMIN crea usuarios, cambia roles, activa y desactiva sin borrar el historial', async (context) => {
+  if (!canRunDatabaseTest(context)) return
+
+  const password = 'Clave-temporal-para-usuario-2026!'
+  const email = `managed-${randomUUID()}@example.test`
+  const createResponse = await fetch(`${baseUrl}/api/users`, {
+    method: 'POST',
+    headers: sessionHeaders({ role: UserRole.ADMIN, 'content-type': 'application/json' }),
+    body: JSON.stringify({ name: 'Usuario administrado', email, password, role: UserRole.REQUESTER }),
+  })
+  const created = await createResponse.json()
+  assert.equal(createResponse.status, 201)
+  createdUserIds.push(created.id)
+  assert.equal(created.email, email)
+  assert.equal(created.role, UserRole.REQUESTER)
+  assert.equal(created.isActive, true)
+  assert.equal(typeof created.passwordHash, 'undefined')
+  assert.equal(typeof created.tokenHash, 'undefined')
+  assert.equal(typeof created.csrfToken, 'undefined')
+  assert.ok(!JSON.stringify(created).includes(password))
+
+  const storedUser = await prisma.user.findUnique({ where: { id: created.id } })
+  assert.ok(storedUser?.passwordHash)
+  assert.notEqual(storedUser.passwordHash, password)
+  assert.equal(await argon2.verify(storedUser.passwordHash, password), true)
+
+  const creationEvent = await prisma.userActivity.findFirst({ where: { subjectUserId: created.id } })
+  assert.equal(creationEvent?.type, 'CREATED')
+  assert.equal(creationEvent?.actorUserId, adminUser.id)
+
+  const duplicate = await fetch(`${baseUrl}/api/users`, {
+    method: 'POST',
+    headers: sessionHeaders({ role: UserRole.ADMIN, 'content-type': 'application/json' }),
+    body: JSON.stringify({ name: 'Duplicado', email, password, role: UserRole.TECHNICIAN }),
+  })
+  assert.equal(duplicate.status, 409)
+
+  const invalidCreate = await fetch(`${baseUrl}/api/users`, {
+    method: 'POST',
+    headers: sessionHeaders({ role: UserRole.ADMIN, 'content-type': 'application/json' }),
+    body: JSON.stringify({ name: 'No permitido', email: `invalid-${randomUUID()}@example.test`, password, role: 'OWNER' }),
+  })
+  assert.equal(invalidCreate.status, 400)
+
+  const roleChange = await patchUser(created.id, { role: UserRole.TECHNICIAN })
+  assert.equal(roleChange.status, 200)
+  assert.equal((await roleChange.json()).role, UserRole.TECHNICIAN)
+
+  const loginResponse = await loginAs(email, password)
+  assert.equal(loginResponse.status, 200)
+  const userSession = sessionContext(loginResponse)
+  const sessionToken = cookieValue(userSession.cookie.split('; ', 1)[0])
+  const tokenHash = createHash('sha256').update(sessionToken).digest('hex')
+
+  const deactivate = await patchUser(created.id, { isActive: false })
+  assert.equal(deactivate.status, 200)
+  assert.equal((await deactivate.json()).isActive, false)
+  const revokedSession = await prisma.session.findUnique({ where: { tokenHash } })
+  assert.ok(revokedSession?.revokedAt)
+  const blockedSession = await fetch(`${baseUrl}/api/auth/me`, { headers: userSession.headers() })
+  assert.equal(blockedSession.status, 401)
+
+  const activate = await patchUser(created.id, { isActive: true })
+  assert.equal(activate.status, 200)
+  assert.equal((await activate.json()).isActive, true)
+
+  const historyResponse = await fetch(`${baseUrl}/api/users/${created.id}/activity`, {
+    headers: sessionHeaders({ role: UserRole.ADMIN, csrf: false }),
+  })
+  const history = await historyResponse.json()
+  assert.equal(historyResponse.status, 200)
+  assert.deepEqual(new Set(history.map((event) => event.type)), new Set(['CREATED', 'ROLE_CHANGED', 'DEACTIVATED', 'ACTIVATED']))
+  assert.ok(history.every((event) => event.actor.id === adminUser.id))
+})
+
+test('asignación valida al técnico, actualiza la visibilidad y se limpia al desactivarlo', async (context) => {
+  if (!canRunDatabaseTest(context)) return
+
+  const ticketResponse = await postTicket({
+    title: 'Ticket para asignación',
+    description: 'La asignación debe persistir y conservar su historial.',
+  })
+  const ticket = await ticketResponse.json()
+  assert.equal(ticketResponse.status, 201)
+  createdTicketIds.push(ticket.id)
+
+  assert.equal((await patchTicketAssignment(ticket.code, 'not-a-uuid')).status, 400)
+  assert.equal((await patchTicketAssignment(ticket.code, fixtureUser.id)).status, 400)
+  assert.equal((await patchTicketAssignment(ticket.code, randomUUID())).status, 404)
+  assert.equal((await patchTicketAssignment(ticket.code, technicianUser.id, { role: UserRole.TECHNICIAN })).status, 403)
+  assert.equal((await patchTicketAssignment(ticket.code, technicianUser.id, { csrf: false })).status, 403)
+
+  const inactiveTechnician = await prisma.user.create({
+    data: {
+      name: 'Técnico inactivo de prueba',
+      email: `inactive-tech-${randomUUID()}@example.test`,
+      role: UserRole.TECHNICIAN,
+      isActive: false,
+    },
+  })
+  createdUserIds.push(inactiveTechnician.id)
+  assert.equal((await patchTicketAssignment(ticket.code, inactiveTechnician.id)).status, 400)
+
+  const password = 'Clave-de-tecnico-temporal-2026!'
+  const createTechnician = await fetch(`${baseUrl}/api/users`, {
+    method: 'POST',
+    headers: sessionHeaders({ role: UserRole.ADMIN, 'content-type': 'application/json' }),
+    body: JSON.stringify({
+      name: 'Técnico temporal',
+      email: `assigned-tech-${randomUUID()}@example.test`,
+      password,
+      role: UserRole.TECHNICIAN,
+    }),
+  })
+  const assignedTechnician = await createTechnician.json()
+  assert.equal(createTechnician.status, 201)
+  createdUserIds.push(assignedTechnician.id)
+  const technicianLogin = await loginAs(assignedTechnician.email, password)
+  assert.equal(technicianLogin.status, 200)
+  const assignedTechnicianSession = sessionContext(technicianLogin)
+
+  const assignment = await patchTicketAssignment(ticket.code, assignedTechnician.id)
+  const assignedTicket = await assignment.json()
+  assert.equal(assignment.status, 200)
+  assert.equal(assignedTicket.assignedTechnician.id, assignedTechnician.id)
+  assert.equal(assignedTicket.assignedTechnician.name, assignedTechnician.name)
+  assert.equal(assignedTicket.activities.at(-1).type, 'ASSIGNED')
+  assert.equal(assignedTicket.activities.at(-1).actor.id, adminUser.id)
+
+  const assignedDetail = await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
+    headers: assignedTechnicianSession.headers(),
+  })
+  assert.equal(assignedDetail.status, 200)
+  const secondTechDetail = await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
+    headers: sessionsByRole[`${UserRole.TECHNICIAN}-SECOND`].headers(),
+  })
+  assert.equal(secondTechDetail.status, 404)
+  const secondTechList = await fetch(`${baseUrl}/api/tickets`, {
+    headers: sessionsByRole[`${UserRole.TECHNICIAN}-SECOND`].headers(),
+  })
+  const secondTechTickets = await secondTechList.json()
+  assert.ok(!secondTechTickets.some((row) => row.id === ticket.id))
+  assert.equal((await getTicket(ticket.code, UserRole.REQUESTER)).status, 200)
+
+  const manualUnassignment = await patchTicketAssignment(ticket.code, null)
+  const unassignedTicket = await manualUnassignment.json()
+  assert.equal(manualUnassignment.status, 200)
+  assert.equal(unassignedTicket.assignedTechnician, null)
+  assert.equal(unassignedTicket.activities.at(-1).type, 'UNASSIGNED')
+  assert.equal(unassignedTicket.activities.at(-1).actor.id, adminUser.id)
+  assert.equal((await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
+    headers: sessionsByRole[`${UserRole.TECHNICIAN}-SECOND`].headers(),
+  })).status, 200)
+
+  assert.equal((await patchTicketAssignment(ticket.code, assignedTechnician.id)).status, 200)
+
+  const deactivate = await patchUser(assignedTechnician.id, { isActive: false })
+  assert.equal(deactivate.status, 200)
+  const persistedTicket = await prisma.ticket.findUnique({ where: { id: ticket.id } })
+  assert.equal(persistedTicket?.assignedTechnicianId, null)
+  const activityRows = await prisma.ticketActivity.findMany({
+    where: { ticketId: ticket.id },
+    orderBy: { createdAt: 'asc' },
+  })
+  assert.deepEqual(activityRows.map(({ type }) => type), ['CREATED', 'ASSIGNED', 'UNASSIGNED', 'ASSIGNED', 'UNASSIGNED'])
+  assert.equal(activityRows.at(-1)?.actorUserId, adminUser.id)
+  assert.ok(await prisma.ticket.findUnique({ where: { id: ticket.id } }))
+  const unassignedForTech = await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
+    headers: sessionsByRole[`${UserRole.TECHNICIAN}-SECOND`].headers(),
+  })
+  assert.equal(unassignedForTech.status, 200)
+  const oldSession = await fetch(`${baseUrl}/api/auth/me`, { headers: assignedTechnicianSession.headers() })
+  assert.equal(oldSession.status, 401)
 })
 
 test('administrador puede consultar y actualizar tickets históricos sin creador', async (context) => {

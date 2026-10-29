@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express'
-import { Prisma, TicketPriority, TicketStatus } from '../generated/prisma/client.js'
+import { Prisma, TicketActivityType, TicketPriority, TicketStatus, UserRole } from '../generated/prisma/client.js'
 import { TICKET_CREATION_ROLES, TICKET_STATUS_ROLES, ticketVisibilityWhere } from '../auth/authorization.js'
 import { prisma } from '../lib/prisma.js'
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js'
@@ -32,12 +32,22 @@ const ticketSelect = {
   priority: true,
   createdAt: true,
   updatedAt: true,
+  assignedTechnician: { select: { id: true, name: true } },
 } satisfies Prisma.TicketSelect
 const ticketDetailSelect = {
   ...ticketSelect,
   activities: {
     orderBy: { createdAt: 'asc' },
-    select: { id: true, fromStatus: true, toStatus: true, createdAt: true },
+    select: {
+      id: true,
+      type: true,
+      fromStatus: true,
+      toStatus: true,
+      createdAt: true,
+      actor: { select: { id: true, name: true } },
+      fromAssignee: { select: { id: true, name: true } },
+      toAssignee: { select: { id: true, name: true } },
+    },
   },
 } satisfies Prisma.TicketSelect
 
@@ -163,7 +173,13 @@ ticketsRouter.post(
           ...validation.value,
           code,
           createdById: authenticatedUserId,
-          activities: { create: { toStatus: TicketStatus.OPEN, actorUserId: authenticatedUserId } },
+          activities: {
+            create: {
+              type: TicketActivityType.CREATED,
+              toStatus: TicketStatus.OPEN,
+              actorUserId: authenticatedUserId,
+            },
+          },
         },
         select: ticketSelect,
       })
@@ -172,6 +188,97 @@ ticketsRouter.post(
     } catch (error: unknown) {
       logDatabaseError('POST /api/tickets', error)
       return res.status(500).json({ error: 'No se pudo crear el ticket.' })
+    }
+  },
+)
+
+ticketsRouter.patch(
+  '/:code/assignment',
+  requireCsrf,
+  requireRoles(UserRole.ADMIN),
+  async (
+    req: Request<{ code: string }, unknown, unknown>,
+    res: Response<unknown>,
+  ) => {
+    const authenticatedUserId = req.auth?.userId
+    if (!authenticatedUserId) {
+      return res.status(401).json({ error: 'Se requiere una sesión válida.' })
+    }
+    if (!isRecord(req.body) || Object.keys(req.body).some((field) => field !== 'technicianId') ||
+      !Object.hasOwn(req.body, 'technicianId') ||
+      (req.body.technicianId !== null &&
+        (typeof req.body.technicianId !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(req.body.technicianId)))) {
+      return res.status(400).json({ error: 'technicianId debe ser el UUID de un técnico o null.' })
+    }
+
+    const technicianId = req.body.technicianId as string | null
+    try {
+      const result = await prisma.$transaction(async (transaction) => {
+        if (technicianId !== null) {
+          const [technician] = await transaction.$queryRaw<Array<{
+            id: string
+            role: UserRole
+            isActive: boolean
+          }>>`
+            SELECT "id", "role"::text AS role, "isActive"
+            FROM public."User"
+            WHERE "id" = ${technicianId}::uuid
+            FOR UPDATE
+          `
+          if (!technician) return { kind: 'technician-not-found' as const }
+          if (technician.role !== UserRole.TECHNICIAN || !technician.isActive) {
+            return { kind: 'invalid-technician' as const }
+          }
+        }
+
+        const [current] = await transaction.$queryRaw<Array<{
+          id: string
+          assignedTechnicianId: string | null
+        }>>`
+          SELECT "id", "assignedTechnicianId"
+          FROM public."Ticket"
+          WHERE "code" = ${req.params.code}
+          FOR UPDATE
+        `
+        if (!current) return { kind: 'ticket-not-found' as const }
+
+        if (current.assignedTechnicianId !== technicianId) {
+          await transaction.ticket.update({
+            where: { id: current.id },
+            data: { assignedTechnicianId: technicianId },
+          })
+          await transaction.ticketActivity.create({
+            data: {
+              ticketId: current.id,
+              type: technicianId ? TicketActivityType.ASSIGNED : TicketActivityType.UNASSIGNED,
+              fromAssigneeId: current.assignedTechnicianId,
+              toAssigneeId: technicianId,
+              actorUserId: authenticatedUserId,
+            },
+          })
+        }
+
+        const ticket = await transaction.ticket.findUnique({
+          where: { id: current.id },
+          select: ticketDetailSelect,
+        })
+        return ticket ? { kind: 'updated' as const, ticket } : { kind: 'ticket-not-found' as const }
+      })
+
+      if (result.kind === 'technician-not-found') {
+        return res.status(404).json({ error: 'No se encontró el técnico solicitado.' })
+      }
+      if (result.kind === 'invalid-technician') {
+        return res.status(400).json({ error: 'Solo se pueden asignar tickets a técnicos activos.' })
+      }
+      if (result.kind === 'ticket-not-found') {
+        return res.status(404).json({ error: 'No se encontró el ticket solicitado.' })
+      }
+      return res.status(200).json(result.ticket)
+    } catch (error: unknown) {
+      logDatabaseError('PATCH /api/tickets/:code/assignment', error)
+      return res.status(500).json({ error: 'No se pudo asignar el ticket.' })
     }
   },
 )
@@ -266,6 +373,7 @@ ticketsRouter.patch(
             ticketId: current.id,
             fromStatus: current.status,
             toStatus: nextStatus,
+          type: TicketActivityType.STATUS_CHANGED,
             actorUserId: authenticatedUserId,
           },
         })

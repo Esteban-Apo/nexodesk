@@ -253,11 +253,28 @@ export type UuidNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
 }
 
+export type EnumTicketActivityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketActivityType | Prisma.EnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketActivityTypeFilter<$PrismaModel> | $Enums.TicketActivityType
+}
+
 export type EnumTicketStatusNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.TicketStatus | Prisma.EnumTicketStatusFieldRefInput<$PrismaModel> | null
   in?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel> | $Enums.TicketStatus | null
+}
+
+export type EnumTicketActivityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketActivityType | Prisma.EnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketActivityTypeWithAggregatesFilter<$PrismaModel> | $Enums.TicketActivityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTicketActivityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTicketActivityTypeFilter<$PrismaModel>
 }
 
 export type EnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -268,6 +285,53 @@ export type EnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
+}
+
+export type EnumUserActivityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserActivityType | Prisma.EnumUserActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserActivityTypeFilter<$PrismaModel> | $Enums.UserActivityType
+}
+
+export type EnumUserRoleNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel> | $Enums.UserRole | null
+}
+
+export type BoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type EnumUserActivityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserActivityType | Prisma.EnumUserActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserActivityTypeWithAggregatesFilter<$PrismaModel> | $Enums.UserActivityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserActivityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserActivityTypeFilter<$PrismaModel>
+}
+
+export type EnumUserRoleNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumUserRoleNullableWithAggregatesFilter<$PrismaModel> | $Enums.UserRole | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel>
+}
+
+export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {
@@ -518,11 +582,28 @@ export type NestedUuidNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
 }
 
+export type NestedEnumTicketActivityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketActivityType | Prisma.EnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketActivityTypeFilter<$PrismaModel> | $Enums.TicketActivityType
+}
+
 export type NestedEnumTicketStatusNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.TicketStatus | Prisma.EnumTicketStatusFieldRefInput<$PrismaModel> | null
   in?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.TicketStatus[] | Prisma.ListEnumTicketStatusFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel> | $Enums.TicketStatus | null
+}
+
+export type NestedEnumTicketActivityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TicketActivityType | Prisma.EnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TicketActivityType[] | Prisma.ListEnumTicketActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTicketActivityTypeWithAggregatesFilter<$PrismaModel> | $Enums.TicketActivityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTicketActivityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTicketActivityTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -533,6 +614,53 @@ export type NestedEnumTicketStatusNullableWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTicketStatusNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumUserActivityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserActivityType | Prisma.EnumUserActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserActivityTypeFilter<$PrismaModel> | $Enums.UserActivityType
+}
+
+export type NestedEnumUserRoleNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel> | $Enums.UserRole | null
+}
+
+export type NestedBoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type NestedEnumUserActivityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserActivityType | Prisma.EnumUserActivityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserActivityType[] | Prisma.ListEnumUserActivityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserActivityTypeWithAggregatesFilter<$PrismaModel> | $Enums.UserActivityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserActivityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserActivityTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumUserRoleNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserRole | Prisma.EnumUserRoleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.UserRole[] | Prisma.ListEnumUserRoleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumUserRoleNullableWithAggregatesFilter<$PrismaModel> | $Enums.UserRole | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserRoleNullableFilter<$PrismaModel>
+}
+
+export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
 }
 
 

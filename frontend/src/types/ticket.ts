@@ -4,6 +4,14 @@ export type TicketPriority = (typeof ticketPriorities)[number]
 export const ticketStatuses = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'] as const
 export type TicketStatus = (typeof ticketStatuses)[number]
 
+export type TicketPerson = {
+  id: string
+  name: string
+}
+
+export const ticketActivityTypes = ['CREATED', 'STATUS_CHANGED', 'ASSIGNED', 'UNASSIGNED'] as const
+export type TicketActivityType = (typeof ticketActivityTypes)[number]
+
 export type Ticket = {
   id: string
   code: string
@@ -13,14 +21,19 @@ export type Ticket = {
   priority: TicketPriority
   createdAt: string
   updatedAt: string
+  assignedTechnician: TicketPerson | null
   activities?: TicketActivity[]
 }
 
 export type TicketActivity = {
   id: string
+  type: TicketActivityType
   fromStatus: TicketStatus | null
-  toStatus: TicketStatus
+  toStatus: TicketStatus | null
   createdAt: string
+  actor: TicketPerson | null
+  fromAssignee: TicketPerson | null
+  toAssignee: TicketPerson | null
 }
 
 export const priorityLabels: Record<TicketPriority, string> = {

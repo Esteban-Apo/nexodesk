@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import './App.css'
-import { ApiError, API_BASE_URL, getConnectionErrorMessage, isRecord } from './services/api'
+import {
+  ApiError,
+  API_BASE_URL,
+  getConnectionErrorMessage,
+  isRecord,
+  SESSION_EXPIRED_EVENT,
+} from './services/api'
+import { getCurrentUser, logout } from './services/auth'
 import { createTicket, getTickets } from './services/tickets'
 import TicketDetail from './components/TicketDetail'
+import LoginForm from './components/LoginForm'
+import UserManagement from './components/UserManagement'
+import type { AuthUser, UserRole } from './types/auth'
 import {
   priorityLabels,
   statusLabels,
@@ -22,10 +32,22 @@ type HealthState =
   | { status: 'available'; service: string; checkedAt: Date }
   | { status: 'unavailable'; message: string }
 
+type AuthenticationState =
+  | { status: 'checking' }
+  | { status: 'signed-out' }
+  | { status: 'signed-in'; user: AuthUser }
+  | { status: 'error'; message: string }
+
 const dateFormatter = new Intl.DateTimeFormat('es', {
   dateStyle: 'medium',
   timeStyle: 'short',
 })
+
+const roleLabels: Record<UserRole, string> = {
+  REQUESTER: 'Solicitante',
+  TECHNICIAN: 'Técnico',
+  ADMIN: 'Administrador',
+}
 
 function readTicketCode(path: string): string | null {
   const match = path.match(/^\/tickets\/([^/]+)\/?$/)
@@ -52,6 +74,10 @@ function App() {
   const [path, setPath] = useState(() => window.location.pathname)
   const [health, setHealth] = useState<HealthState>({ status: 'checking' })
   const [healthCheckNumber, setHealthCheckNumber] = useState(0)
+  const [authState, setAuthState] = useState<AuthenticationState>({ status: 'checking' })
+  const [authCheckNumber, setAuthCheckNumber] = useState(0)
+  const [logoutInProgress, setLogoutInProgress] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [ticketsLoading, setTicketsLoading] = useState(true)
   const [ticketsError, setTicketsError] = useState('')
@@ -128,7 +154,35 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (path !== '/') return
+    const controller = new AbortController()
+    void getCurrentUser(controller.signal)
+      .then((user) => {
+        if (controller.signal.aborted || !mountedRef.current) return
+        setAuthState(user ? { status: 'signed-in', user } : { status: 'signed-out' })
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || !mountedRef.current) return
+        setAuthState({ status: 'error', message: getConnectionErrorMessage(error) })
+      })
+
+    return () => controller.abort()
+  }, [authCheckNumber])
+
+  useEffect(() => {
+    function handleSessionExpired() {
+      if (!mountedRef.current) return
+      ticketsControllerRef.current?.abort()
+      createControllerRef.current?.abort()
+      setTickets([])
+      setAuthState({ status: 'signed-out' })
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired)
+  }, [])
+
+  useEffect(() => {
+    if (path !== '/' || authState.status !== 'signed-in') return
     const controller = new AbortController()
     ticketsControllerRef.current?.abort()
     ticketsControllerRef.current = controller
@@ -151,7 +205,7 @@ function App() {
       controller.abort()
       if (ticketsControllerRef.current === controller) ticketsControllerRef.current = null
     }
-  }, [path])
+  }, [path, authState.status])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -227,7 +281,28 @@ function App() {
     }
   }
 
+  async function handleLogout() {
+    if (logoutInProgress) return
+    setLogoutInProgress(true)
+    setLogoutError('')
+    try {
+      await logout()
+      if (!mountedRef.current) return
+      ticketsControllerRef.current?.abort()
+      createControllerRef.current?.abort()
+      setTickets([])
+      setAuthState({ status: 'signed-out' })
+    } catch (error: unknown) {
+      if (mountedRef.current) setLogoutError(getConnectionErrorMessage(error))
+    } finally {
+      if (mountedRef.current) setLogoutInProgress(false)
+    }
+  }
+
   const ticketCode = readTicketCode(path)
+  const currentUser = authState.status === 'signed-in' ? authState.user : null
+  const canCreateTickets = currentUser?.role === 'REQUESTER' || currentUser?.role === 'ADMIN'
+  const canChangeTicketStatus = currentUser?.role === 'TECHNICIAN' || currentUser?.role === 'ADMIN'
 
   return (
     <div className="app-shell">
@@ -242,6 +317,26 @@ function App() {
           <span>Nexo<span className="brand-light">Desk</span></span>
         </a>
 
+        <div className="topbar-actions">
+        {authState.status === 'signed-in' && (
+          <div className="account-controls">
+            <span className="account-name">{authState.user.name}</span>
+            <span className="account-role">{roleLabels[authState.user.role]}</span>
+            {authState.user.role === 'ADMIN' && (
+              <a className="admin-nav-link" href="/admin/users" onClick={(event) => handleInternalLink(event, '/admin/users')}>
+                Usuarios
+              </a>
+            )}
+            <button
+              className="logout-button"
+              type="button"
+              onClick={() => void handleLogout()}
+              disabled={logoutInProgress}
+            >
+              {logoutInProgress ? 'Cerrando…' : 'Cerrar sesión'}
+            </button>
+          </div>
+        )}
         <div className={`api-indicator api-indicator--${health.status}`} aria-live="polite">
           <span className="api-dot" aria-hidden="true" />
           <span className="api-indicator-label">
@@ -276,18 +371,59 @@ function App() {
             </span>
           )}
         </div>
+        </div>
       </header>
 
-      {path === '/' ? <main id="inicio" className="page-content">
+      {logoutError && authState.status === 'signed-in' && (
+        <p className="logout-message" role="alert">{logoutError}</p>
+      )}
+
+      {authState.status === 'checking' ? (
+        <main className="auth-content" aria-live="polite">
+          <section className="panel auth-state-panel" role="status">
+            <span className="spinner" aria-hidden="true" />
+            <p>Comprobando tu sesión…</p>
+          </section>
+        </main>
+      ) : authState.status === 'error' ? (
+        <main className="auth-content">
+          <section className="panel auth-state-panel" role="alert">
+            <h1>No pudimos comprobar tu sesión</h1>
+            <p>{authState.message}</p>
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={() => {
+                setAuthState({ status: 'checking' })
+                setAuthCheckNumber((value) => value + 1)
+              }}
+            >
+              Intentar de nuevo
+            </button>
+          </section>
+        </main>
+      ) : authState.status === 'signed-out' ? (
+        <>
+          <LoginForm onAuthenticated={(user) => {
+            setTicketsLoading(true)
+            setAuthState({ status: 'signed-in', user })
+          }} />
+        </>
+      ) : path === '/' ? <main id="inicio" className="page-content">
         <section className="page-intro" aria-labelledby="page-title">
           <p className="eyebrow"><span className="eyebrow-line" /> Centro de soporte</p>
           <h1 id="page-title">¿En qué podemos ayudarte?</h1>
           <p className="page-description">
-            Crea una solicitud y nuestro equipo te ayudará a resolverla.
+            {currentUser?.role === 'TECHNICIAN'
+              ? 'Revisa las solicitudes disponibles y actualiza su estado durante la atención.'
+              : currentUser?.role === 'ADMIN'
+                ? 'Consulta las solicitudes y gestiona los estados permitidos.'
+                : 'Crea una solicitud y nuestro equipo te ayudará a resolverla.'}
           </p>
         </section>
 
-        <div className="workspace-grid">
+        <div className={`workspace-grid${canCreateTickets ? '' : ' workspace-grid--list-only'}`}>
+          {canCreateTickets && (
           <section className="panel create-panel" aria-labelledby="create-title">
             <div className="panel-heading">
               <div className="heading-icon heading-icon--violet" aria-hidden="true">＋</div>
@@ -360,6 +496,7 @@ function App() {
               </button>
             </form>
           </section>
+          )}
 
           <section className="panel tickets-panel" aria-labelledby="tickets-title">
             <div className="panel-heading tickets-heading">
@@ -402,7 +539,9 @@ function App() {
               <div className="list-state empty-state">
                 <span className="empty-illustration" aria-hidden="true">✳</span>
                 <h3>Aún no hay solicitudes</h3>
-                <p>Cuando envíes una solicitud, aparecerá aquí para que puedas seguirla.</p>
+                <p>{currentUser?.role === 'TECHNICIAN'
+                  ? 'Las solicitudes disponibles para atención técnica aparecerán aquí.'
+                  : 'Cuando envíes una solicitud, aparecerá aquí para que puedas seguirla.'}</p>
               </div>
             )}
 
@@ -447,8 +586,26 @@ function App() {
           <span>© {new Date().getFullYear()} NexoDesk</span>
           <span>Tu equipo de soporte, más cerca.</span>
         </footer>
-      </main> : ticketCode ? (
-        <TicketDetail key={ticketCode} code={ticketCode} onBack={() => navigateTo('/')} />
+      </main> : path === '/admin/users' ? currentUser?.role === 'ADMIN' ? (
+        <UserManagement onBack={() => navigateTo('/')} />
+      ) : (
+        <main className="page-content detail-page">
+          <section className="panel detail-state detail-state--message" role="alert">
+            <h1>Acceso restringido</h1>
+            <p>Solo una cuenta administradora puede gestionar usuarios.</p>
+            <button className="secondary-button" type="button" onClick={() => navigateTo('/')}>
+              Volver a solicitudes
+            </button>
+          </section>
+        </main>
+      ) : ticketCode ? (
+        <TicketDetail
+          key={ticketCode}
+          code={ticketCode}
+          onBack={() => navigateTo('/')}
+          canChangeStatus={canChangeTicketStatus}
+          canAssign={currentUser?.role === 'ADMIN'}
+        />
       ) : (
         <main className="page-content detail-page">
           <section className="panel detail-state detail-state--message" role="status">

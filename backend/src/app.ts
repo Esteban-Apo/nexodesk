@@ -3,6 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import authRouter from './routes/auth.js'
 import ticketsRouter from './routes/tickets.js'
+import usersRouter from './routes/users.js'
 import { trustedOrigins } from './auth/security.js'
 
 export const app = express()
@@ -32,3 +33,4 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRouter)
 app.use('/api/tickets', ticketsRouter)
+app.use('/api/users', usersRouter)
