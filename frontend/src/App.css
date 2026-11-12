@@ -493,6 +493,20 @@
   flex: 1;
 }
 
+.ticket-count {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  color: #5149b7;
+  font-size: 12px;
+  font-weight: 750;
+  background: #f0efff;
+  border: 1px solid #dfddff;
+  border-radius: 50%;
+}
+
 .refresh-button {
   min-height: 33px;
   gap: 6px;
@@ -861,6 +875,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+}
+
+.admin-user-edit-form {
+  align-items: end;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e8e9f0;
 }
 
 .admin-create-button {

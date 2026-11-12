@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import './preflight.mjs'
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
@@ -203,6 +204,14 @@ async function patchUser(id, body, { role = UserRole.ADMIN, csrf = true } = {}) 
     method: 'PATCH',
     headers: sessionHeaders({ role, csrf, 'content-type': 'application/json' }),
     body: JSON.stringify(body),
+  })
+}
+
+async function resetUserPassword(id, password, { role = UserRole.ADMIN, csrf = true } = {}) {
+  return fetch(`${baseUrl}/api/users/${encodeURIComponent(id)}/password`, {
+    method: 'POST',
+    headers: sessionHeaders({ role, csrf, 'content-type': 'application/json' }),
+    body: JSON.stringify({ password }),
   })
 }
 
@@ -498,13 +507,19 @@ test('POST crea el ticket y PostgreSQL lo conserva; GET lo devuelve', async (con
   )
 
   const forbiddenTransition = await patchTicketStatus(ticket.code, 'RESOLVED')
-  assert.equal(forbiddenTransition.status, 409)
+  assert.equal(forbiddenTransition.status, 404)
 
   const requesterStatusChange = await patchTicketStatus(ticket.code, 'IN_PROGRESS', UserRole.REQUESTER)
   assert.equal(requesterStatusChange.status, 403)
 
+  const assignmentResponse = await patchTicketAssignment(ticket.code, technicianUser.id)
+  assert.equal(assignmentResponse.status, 200)
+  const assignmentResult = await assignmentResponse.json()
+  assert.equal(assignmentResult.activities.at(-1).type, 'ASSIGNED')
+  detail.activities = assignmentResult.activities
   const invalidStatus = await patchTicketStatus(ticket.code, 'WAITING')
   assert.equal(invalidStatus.status, 400)
+  let previousStatus = 'OPEN'
 
   for (const status of ['IN_PROGRESS', 'RESOLVED', 'IN_PROGRESS']) {
     const changeResponse = await patchTicketStatus(ticket.code, status)
@@ -512,7 +527,8 @@ test('POST crea el ticket y PostgreSQL lo conserva; GET lo devuelve', async (con
     assert.equal(changeResponse.status, 200)
     assert.equal(changedTicket.status, status)
     assert.equal(changedTicket.activities.at(-1).toStatus, status)
-    assert.equal(changedTicket.activities.at(-1).fromStatus, detail.activities.at(-1).toStatus)
+    assert.equal(changedTicket.activities.at(-1).fromStatus, previousStatus)
+    previousStatus = status
     detail.activities = changedTicket.activities
   }
 
@@ -521,11 +537,12 @@ test('POST crea el ticket y PostgreSQL lo conserva; GET lo devuelve', async (con
     orderBy: { createdAt: 'asc' },
   })
   assert.equal(activityRows[0].actorUserId, fixtureUser.id)
-  assert.ok(activityRows.slice(1).every(({ actorUserId }) => actorUserId === technicianUser.id))
+  assert.equal(activityRows[1].type, 'ASSIGNED')
+  assert.equal(activityRows[1].actorUserId, adminUser.id)
+  assert.ok(activityRows.slice(2).every(({ actorUserId }) => actorUserId === technicianUser.id))
   assert.deepEqual(
-    activityRows.map(({ fromStatus, toStatus }) => ({ fromStatus, toStatus })),
+    activityRows.filter(({ type }) => type === 'STATUS_CHANGED').map(({ fromStatus, toStatus }) => ({ fromStatus, toStatus })),
     [
-      { fromStatus: null, toStatus: 'OPEN' },
       { fromStatus: 'OPEN', toStatus: 'IN_PROGRESS' },
       { fromStatus: 'IN_PROGRESS', toStatus: 'RESOLVED' },
       { fromStatus: 'RESOLVED', toStatus: 'IN_PROGRESS' },
@@ -533,12 +550,12 @@ test('POST crea el ticket y PostgreSQL lo conserva; GET lo devuelve', async (con
   )
 })
 
-test('solicitante solo ve sus tickets y el técnico mantiene acceso a la cola compartida', async (context) => {
+test('solicitante solo ve sus tickets y el técnico solo ve tickets asignados', async (context) => {
   if (!canRunDatabaseTest(context)) return
 
   const ownResponse = await postTicket({
     title: 'Ticket propio para autorización',
-    description: 'Debe ser visible al solicitante y al técnico.',
+    description: 'Debe ser visible únicamente al solicitante mientras esté sin asignar.',
   })
   const ownTicket = await ownResponse.json()
   assert.equal(ownResponse.status, 201)
@@ -562,16 +579,14 @@ test('solicitante solo ve sus tickets y el técnico mantiene acceso a la cola co
   const technicianListResponse = await getTickets(UserRole.TECHNICIAN)
   const technicianTickets = await technicianListResponse.json()
   assert.equal(technicianListResponse.status, 200)
-  assert.ok(technicianTickets.some((ticket) => ticket.id === ownTicket.id))
-  assert.ok(technicianTickets.some((ticket) => ticket.id === otherTicket.id))
+  assert.ok(!technicianTickets.some((ticket) => ticket.id === ownTicket.id))
+  assert.ok(!technicianTickets.some((ticket) => ticket.id === otherTicket.id))
   const technicianDetailResponse = await getTicket(ownTicket.code, UserRole.TECHNICIAN)
-  const technicianDetail = await technicianDetailResponse.json()
-  assert.equal(technicianDetailResponse.status, 200)
-  assert.ok(Array.isArray(technicianDetail.activities))
+  assert.equal(technicianDetailResponse.status, 404)
 
   const technicianChange = await patchTicketStatus(ownTicket.code, 'IN_PROGRESS')
-  assert.equal(technicianChange.status, 200)
-  assert.equal((await prisma.ticket.findUnique({ where: { id: ownTicket.id } }))?.status, 'IN_PROGRESS')
+  assert.equal(technicianChange.status, 404)
+  assert.equal((await prisma.ticket.findUnique({ where: { id: ownTicket.id } }))?.status, 'OPEN')
 
   const technicianCreate = await postTicket({
     title: 'Técnico sin permiso de creación',
@@ -590,6 +605,14 @@ test('solicitante solo ve sus tickets y el técnico mantiene acceso a la cola co
   const adminTickets = await adminListResponse.json()
   assert.ok(adminTickets.some((ticket) => ticket.id === ownTicket.id))
   assert.ok(adminTickets.some((ticket) => ticket.id === otherTicket.id))
+
+  const assignment = await patchTicketAssignment(ownTicket.code, technicianUser.id)
+  assert.equal(assignment.status, 200)
+  const assignedListResponse = await getTickets(UserRole.TECHNICIAN)
+  const assignedTickets = await assignedListResponse.json()
+  assert.ok(assignedTickets.some((ticket) => ticket.id === ownTicket.id))
+  assert.ok(!assignedTickets.some((ticket) => ticket.id === otherTicket.id))
+  assert.equal((await getTicket(ownTicket.code, UserRole.TECHNICIAN)).status, 200)
 })
 
 test('las operaciones de usuarios exigen sesión ADMIN y CSRF en las escrituras', async (context) => {
@@ -602,6 +625,18 @@ test('las operaciones de usuarios exigen sesión ADMIN y CSRF en las escrituras'
   assert.equal((await fetch(`${baseUrl}/api/users`, {
     headers: sessionHeaders({ role: UserRole.TECHNICIAN, csrf: false }),
   })).status, 403)
+  for (const role of [UserRole.REQUESTER, UserRole.TECHNICIAN]) {
+    const blockedCreate = await fetch(`${baseUrl}/api/users`, {
+      method: 'POST',
+      headers: sessionHeaders({ role, 'content-type': 'application/json' }),
+      body: JSON.stringify({ name: 'No debe crearse', email: `blocked-${randomUUID()}@example.test`, password: fixturePassword }),
+    })
+    assert.equal(blockedCreate.status, 403)
+    assert.equal((await patchUser(fixtureUser.id, { isActive: false }, { role })).status, 403)
+  }
+  assert.equal((await resetUserPassword(fixtureUser.id, fixturePassword, { role: UserRole.REQUESTER })).status, 403)
+  assert.equal((await resetUserPassword(fixtureUser.id, fixturePassword, { role: UserRole.TECHNICIAN })).status, 403)
+  assert.equal((await resetUserPassword(fixtureUser.id, fixturePassword, { csrf: false })).status, 403)
 
   const missingCsrf = await fetch(`${baseUrl}/api/users`, {
     method: 'POST',
@@ -667,7 +702,18 @@ test('ADMIN crea usuarios, cambia roles, activa y desactiva sin borrar el histor
   assert.equal(roleChange.status, 200)
   assert.equal((await roleChange.json()).role, UserRole.TECHNICIAN)
 
-  const loginResponse = await loginAs(email, password)
+  const editedEmail = `managed-edited-${randomUUID()}@example.test`
+  const basicEdit = await patchUser(created.id, { name: 'Usuario actualizado', email: editedEmail })
+  const editedUser = await basicEdit.json()
+  assert.equal(basicEdit.status, 200)
+  assert.equal(editedUser.name, 'Usuario actualizado')
+  assert.equal(editedUser.email, editedEmail)
+  assert.equal(typeof editedUser.passwordHash, 'undefined')
+  const duplicateProfileEmail = await patchUser(created.id, { email: adminEmail })
+  assert.equal(duplicateProfileEmail.status, 409)
+  assert.equal((await prisma.user.findUnique({ where: { id: created.id } }))?.email, editedEmail)
+
+  const loginResponse = await loginAs(editedEmail, password)
   assert.equal(loginResponse.status, 200)
   const userSession = sessionContext(loginResponse)
   const sessionToken = cookieValue(userSession.cookie.split('; ', 1)[0])
@@ -685,13 +731,59 @@ test('ADMIN crea usuarios, cambia roles, activa y desactiva sin borrar el histor
   assert.equal(activate.status, 200)
   assert.equal((await activate.json()).isActive, true)
 
+  const preResetLogin = await loginAs(editedEmail, password)
+  assert.equal(preResetLogin.status, 200)
+  const preResetSession = sessionContext(preResetLogin)
+  const preResetToken = cookieValue(preResetSession.cookie.split('; ', 1)[0])
+  const preResetTokenHash = createHash('sha256').update(preResetToken).digest('hex')
+  const newPassword = 'Nueva-clave-administrada-2026!'
+  const resetResponse = await resetUserPassword(created.id, newPassword)
+  const resetResult = await resetResponse.json()
+  assert.equal(resetResponse.status, 200)
+  assert.equal(resetResult.success, true)
+  assert.equal(typeof resetResult.revokedSessions, 'number')
+  assert.equal(typeof resetResult.passwordHash, 'undefined')
+  assert.ok(!JSON.stringify(resetResult).includes(newPassword))
+  const storedAfterReset = await prisma.user.findUnique({ where: { id: created.id } })
+  assert.ok(storedAfterReset?.passwordHash)
+  assert.equal(await argon2.verify(storedAfterReset.passwordHash, newPassword), true)
+  const revokedByPasswordReset = await prisma.session.findUnique({ where: { tokenHash: preResetTokenHash } })
+  assert.ok(revokedByPasswordReset?.revokedAt)
+  assert.equal((await fetch(`${baseUrl}/api/auth/me`, { headers: preResetSession.headers() })).status, 401)
+  assert.equal((await loginAs(editedEmail, password)).status, 401)
+  assert.equal((await loginAs(editedEmail, newPassword)).status, 200)
+
+  const invalidPasswordReset = await resetUserPassword(created.id, 'corta')
+  assert.equal(invalidPasswordReset.status, 400)
+  const unknownPasswordReset = await resetUserPassword(randomUUID(), newPassword)
+  assert.equal(unknownPasswordReset.status, 404)
+
   const historyResponse = await fetch(`${baseUrl}/api/users/${created.id}/activity`, {
     headers: sessionHeaders({ role: UserRole.ADMIN, csrf: false }),
   })
   const history = await historyResponse.json()
   assert.equal(historyResponse.status, 200)
-  assert.deepEqual(new Set(history.map((event) => event.type)), new Set(['CREATED', 'ROLE_CHANGED', 'DEACTIVATED', 'ACTIVATED']))
+  assert.deepEqual(
+    new Set(history.map((event) => event.type)),
+    new Set(['CREATED', 'ROLE_CHANGED', 'PROFILE_UPDATED', 'DEACTIVATED', 'ACTIVATED', 'PASSWORD_RESET']),
+  )
   assert.ok(history.every((event) => event.actor.id === adminUser.id))
+  const profileEvent = history.find((event) => event.type === 'PROFILE_UPDATED')
+  assert.equal(profileEvent.fromName, created.name)
+  assert.equal(profileEvent.toName, 'Usuario actualizado')
+  assert.equal(profileEvent.fromEmail, created.email)
+  assert.equal(profileEvent.toEmail, editedEmail)
+  const passwordEvents = history.filter((event) => event.type === 'PASSWORD_RESET')
+  assert.equal(passwordEvents.length, 1, 'los restablecimientos rechazados no deben registrarse')
+  assert.ok(!JSON.stringify(history).includes(newPassword))
+  assert.ok(!JSON.stringify(history).includes('$argon2'))
+
+  const noOpEdit = await patchUser(created.id, { name: 'Usuario actualizado' })
+  assert.equal(noOpEdit.status, 200)
+  const profileEventsAfterNoOp = await prisma.userActivity.count({
+    where: { subjectUserId: created.id, type: 'PROFILE_UPDATED' },
+  })
+  assert.equal(profileEventsAfterNoOp, 1, 'una edición sin cambios no debe registrar actividad')
 })
 
 test('asignación valida al técnico, actualiza la visibilidad y se limpia al desactivarlo', async (context) => {
@@ -704,6 +796,18 @@ test('asignación valida al técnico, actualiza la visibilidad y se limpia al de
   const ticket = await ticketResponse.json()
   assert.equal(ticketResponse.status, 201)
   createdTicketIds.push(ticket.id)
+
+  const unassignedForAdmin = await fetch(`${baseUrl}/api/tickets/unassigned`, {
+    headers: sessionHeaders({ role: UserRole.ADMIN, csrf: false }),
+  })
+  assert.equal(unassignedForAdmin.status, 200)
+  assert.ok((await unassignedForAdmin.json()).some((row) => row.id === ticket.id))
+  assert.equal((await fetch(`${baseUrl}/api/tickets/unassigned`, {
+    headers: sessionHeaders({ role: UserRole.TECHNICIAN, csrf: false }),
+  })).status, 403)
+  assert.equal((await fetch(`${baseUrl}/api/tickets/unassigned`, {
+    headers: sessionHeaders({ role: UserRole.REQUESTER, csrf: false }),
+  })).status, 403)
 
   assert.equal((await patchTicketAssignment(ticket.code, 'not-a-uuid')).status, 400)
   assert.equal((await patchTicketAssignment(ticket.code, fixtureUser.id)).status, 400)
@@ -747,6 +851,17 @@ test('asignación valida al técnico, actualiza la visibilidad y se limpia al de
   assert.equal(assignedTicket.assignedTechnician.name, assignedTechnician.name)
   assert.equal(assignedTicket.activities.at(-1).type, 'ASSIGNED')
   assert.equal(assignedTicket.activities.at(-1).actor.id, adminUser.id)
+  assert.equal(assignedTicket.activities.at(-1).fromAssignee, null)
+  assert.equal(assignedTicket.activities.at(-1).toAssignee.id, assignedTechnician.id)
+
+  const adminTicketList = await getTickets(UserRole.ADMIN)
+  const adminTicketRows = await adminTicketList.json()
+  const adminAssignedTicket = adminTicketRows.find((row) => row.id === ticket.id)
+  assert.equal(adminAssignedTicket.assignedTechnician.id, assignedTechnician.id)
+  const noLongerUnassigned = await fetch(`${baseUrl}/api/tickets/unassigned`, {
+    headers: sessionHeaders({ role: UserRole.ADMIN, csrf: false }),
+  })
+  assert.ok(!(await noLongerUnassigned.json()).some((row) => row.id === ticket.id))
 
   const assignedDetail = await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
     headers: assignedTechnicianSession.headers(),
@@ -763,15 +878,32 @@ test('asignación valida al técnico, actualiza la visibilidad y se limpia al de
   assert.ok(!secondTechTickets.some((row) => row.id === ticket.id))
   assert.equal((await getTicket(ticket.code, UserRole.REQUESTER)).status, 200)
 
+  const reassignResponse = await patchTicketAssignment(ticket.code, technicianUser.id)
+  const reassignedTicket = await reassignResponse.json()
+  assert.equal(reassignResponse.status, 200)
+  assert.equal(reassignedTicket.assignedTechnician.id, technicianUser.id)
+  assert.equal(reassignedTicket.activities.at(-1).type, 'ASSIGNED')
+  assert.equal(reassignedTicket.activities.at(-1).fromAssignee.id, assignedTechnician.id)
+  assert.equal(reassignedTicket.activities.at(-1).toAssignee.id, technicianUser.id)
+  assert.equal((await getTicket(ticket.code, UserRole.TECHNICIAN)).status, 200)
+  assert.equal((await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
+    headers: assignedTechnicianSession.headers(),
+  })).status, 404)
+
   const manualUnassignment = await patchTicketAssignment(ticket.code, null)
   const unassignedTicket = await manualUnassignment.json()
   assert.equal(manualUnassignment.status, 200)
   assert.equal(unassignedTicket.assignedTechnician, null)
   assert.equal(unassignedTicket.activities.at(-1).type, 'UNASSIGNED')
   assert.equal(unassignedTicket.activities.at(-1).actor.id, adminUser.id)
+  assert.equal(unassignedTicket.activities.at(-1).fromAssignee.id, technicianUser.id)
+  const unassignedAgain = await fetch(`${baseUrl}/api/tickets/unassigned`, {
+    headers: sessionHeaders({ role: UserRole.ADMIN, csrf: false }),
+  })
+  assert.ok((await unassignedAgain.json()).some((row) => row.id === ticket.id))
   assert.equal((await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
     headers: sessionsByRole[`${UserRole.TECHNICIAN}-SECOND`].headers(),
-  })).status, 200)
+  })).status, 404)
 
   assert.equal((await patchTicketAssignment(ticket.code, assignedTechnician.id)).status, 200)
 
@@ -783,13 +915,13 @@ test('asignación valida al técnico, actualiza la visibilidad y se limpia al de
     where: { ticketId: ticket.id },
     orderBy: { createdAt: 'asc' },
   })
-  assert.deepEqual(activityRows.map(({ type }) => type), ['CREATED', 'ASSIGNED', 'UNASSIGNED', 'ASSIGNED', 'UNASSIGNED'])
+  assert.deepEqual(activityRows.map(({ type }) => type), ['CREATED', 'ASSIGNED', 'ASSIGNED', 'UNASSIGNED', 'ASSIGNED', 'UNASSIGNED'])
   assert.equal(activityRows.at(-1)?.actorUserId, adminUser.id)
   assert.ok(await prisma.ticket.findUnique({ where: { id: ticket.id } }))
   const unassignedForTech = await fetch(`${baseUrl}/api/tickets/${ticket.code}`, {
     headers: sessionsByRole[`${UserRole.TECHNICIAN}-SECOND`].headers(),
   })
-  assert.equal(unassignedForTech.status, 200)
+  assert.equal(unassignedForTech.status, 404)
   const oldSession = await fetch(`${baseUrl}/api/auth/me`, { headers: assignedTechnicianSession.headers() })
   assert.equal(oldSession.status, 401)
 })

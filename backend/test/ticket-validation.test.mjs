@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { validateTicketInput } from '../dist/routes/tickets.js'
+import { validateUpdateUserInput } from '../dist/routes/users.js'
+import { validatePassword } from '../dist/auth/password.js'
 
 test('valida y recorta el ticket; usa prioridad MEDIUM por omisión', () => {
   const result = validateTicketInput({
@@ -47,4 +49,20 @@ test('valida la prioridad real de Prisma y rechaza campos del servidor', () => {
   assert.equal(valid.valid, true)
   assert.equal(invalidPriority.valid, false)
   assert.equal(clientCode.valid, false)
+})
+
+test('valida y normaliza la edición de datos básicos de usuario', () => {
+  assert.deepEqual(validateUpdateUserInput({ name: '  Ana Pérez ', email: ' ANA@EXAMPLE.TEST ' }), {
+    valid: true,
+    value: { name: 'Ana Pérez', email: 'ana@example.test' },
+  })
+  assert.equal(validateUpdateUserInput({ name: '  ' }).valid, false)
+  assert.equal(validateUpdateUserInput({ email: 'no-es-correo' }).valid, false)
+  assert.equal(validateUpdateUserInput({ password: 'Una-contraseña-segura' }).valid, false)
+})
+
+test('valida el mínimo y el tamaño máximo de una contraseña', () => {
+  assert.equal(validatePassword('Una-clave-segura-2026!'), true)
+  assert.equal(validatePassword('corta'), false)
+  assert.equal(validatePassword('ñ'.repeat(513)), false)
 })

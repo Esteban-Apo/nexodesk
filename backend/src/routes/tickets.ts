@@ -306,6 +306,28 @@ ticketsRouter.get(
 )
 
 ticketsRouter.get(
+  '/unassigned',
+  requireRoles(UserRole.ADMIN),
+  async (
+    _req: Request<Record<string, never>, unknown, unknown>,
+    res: Response<unknown>,
+  ) => {
+    try {
+      const tickets = await prisma.ticket.findMany({
+        where: { assignedTechnicianId: null },
+        select: ticketSelect,
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      })
+      return res.status(200).json(tickets)
+    } catch (error: unknown) {
+      logDatabaseError('GET /api/tickets/unassigned', error)
+      return res.status(500).json({ error: 'No se pudieron consultar los tickets sin asignar.' })
+    }
+  },
+)
+
+ticketsRouter.get(
   '/:code',
   async (
     req: Request<{ code: string }, unknown, unknown>,

@@ -52,7 +52,9 @@ export const UserActivityType = {
   CREATED: 'CREATED',
   ROLE_CHANGED: 'ROLE_CHANGED',
   ACTIVATED: 'ACTIVATED',
-  DEACTIVATED: 'DEACTIVATED'
+  DEACTIVATED: 'DEACTIVATED',
+  PROFILE_UPDATED: 'PROFILE_UPDATED',
+  PASSWORD_RESET: 'PASSWORD_RESET'
 } as const
 
 export type UserActivityType = (typeof UserActivityType)[keyof typeof UserActivityType]

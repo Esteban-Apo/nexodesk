@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { getConnectionErrorMessage } from '../services/api'
-import { createUser, getUserActivity, getUsers, updateUser, type ManagedUser, type ManagedUserActivity } from '../services/users'
+import { createUser, getUserActivity, getUsers, resetUserPassword, updateUser, type ManagedUser, type ManagedUserActivity } from '../services/users'
 import type { UserRole } from '../types/auth'
 
 type UserManagementProps = {
@@ -22,6 +22,18 @@ function describeActivity(activity: ManagedUserActivity): string {
   if (activity.type === 'ROLE_CHANGED') {
     return `Rol cambiado de ${activity.fromRole ? roleLabels[activity.fromRole] : '—'} a ${activity.toRole ? roleLabels[activity.toRole] : '—'}.`
   }
+  if (activity.type === 'PROFILE_UPDATED') {
+    const changes = [
+      activity.toName !== null ? `nombre de «${activity.fromName ?? '—'}» a «${activity.toName}»` : '',
+      activity.toEmail !== null ? `correo de ${activity.fromEmail ?? '—'} a ${activity.toEmail}` : '',
+    ].filter(Boolean)
+    return changes.length > 0 ? `Datos actualizados: ${changes.join('; ')}.` : 'Datos de la cuenta actualizados.'
+  }
+  if (activity.type === 'PASSWORD_RESET') {
+    return activity.actor
+      ? 'Contraseña restablecida por un administrador; sesiones revocadas.'
+      : 'Contraseña restablecida desde la recuperación local (CLI); sesiones revocadas.'
+  }
   return activity.type === 'ACTIVATED' ? 'Cuenta activada.' : 'Cuenta desactivada.'
 }
 
@@ -39,6 +51,13 @@ function UserManagement({ onBack }: UserManagementProps) {
   const [formSuccess, setFormSuccess] = useState('')
   const [roleDrafts, setRoleDrafts] = useState<Record<string, UserRole>>({})
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
+  const [editingUserId, setEditingUserId] = useState<string | null>(null)
+  const [basicDraft, setBasicDraft] = useState({ name: '', email: '' })
+  const [resettingUserId, setResettingUserId] = useState<string | null>(null)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [actionSuccess, setActionSuccess] = useState('')
   const [expandedUserId, setExpandedUserId] = useState<string | null>(null)
   const [activities, setActivities] = useState<Record<string, ManagedUserActivity[]>>({})
   const [activityLoading, setActivityLoading] = useState(false)
@@ -100,6 +119,16 @@ function UserManagement({ onBack }: UserManagementProps) {
     }
   }
 
+  function forgetActivity(userId: string) {
+    setActivities((current) => {
+      if (!(userId in current)) return current
+      const next = { ...current }
+      delete next[userId]
+      return next
+    })
+    if (expandedUserId === userId) setExpandedUserId(null)
+  }
+
   async function saveRole(user: ManagedUser) {
     const nextRole = roleDrafts[user.id] ?? user.role
     if (nextRole === user.role || busyUserId) return
@@ -108,7 +137,9 @@ function UserManagement({ onBack }: UserManagementProps) {
     setLoadError('')
     try {
       await updateUser(user.id, { role: nextRole })
-      if (mountedRef.current) setReloadNumber((current) => current + 1)
+      if (!mountedRef.current) return
+      forgetActivity(user.id)
+      setReloadNumber((current) => current + 1)
     } catch (error: unknown) {
       if (mountedRef.current) setLoadError(getConnectionErrorMessage(error))
     } finally {
@@ -123,9 +154,58 @@ function UserManagement({ onBack }: UserManagementProps) {
     setLoadError('')
     try {
       await updateUser(user.id, { isActive: !user.isActive })
-      if (mountedRef.current) setReloadNumber((current) => current + 1)
+      if (!mountedRef.current) return
+      forgetActivity(user.id)
+      setReloadNumber((current) => current + 1)
     } catch (error: unknown) {
       if (mountedRef.current) setLoadError(getConnectionErrorMessage(error))
+    } finally {
+      if (mountedRef.current) setBusyUserId(null)
+    }
+  }
+
+  async function saveBasicData(event: FormEvent<HTMLFormElement>, user: ManagedUser) {
+    event.preventDefault()
+    if (busyUserId) return
+    setBusyUserId(user.id)
+    setActionError('')
+    setActionSuccess('')
+    try {
+      const updated = await updateUser(user.id, { name: basicDraft.name.trim(), email: basicDraft.email.trim() })
+      if (!mountedRef.current) return
+      forgetActivity(user.id)
+      setEditingUserId(null)
+      setActionSuccess(`Datos de ${updated.name} actualizados.`)
+      setLoading(true)
+      setReloadNumber((current) => current + 1)
+    } catch (error: unknown) {
+      if (mountedRef.current) setActionError(getConnectionErrorMessage(error))
+    } finally {
+      if (mountedRef.current) setBusyUserId(null)
+    }
+  }
+
+  async function handleResetPassword(event: FormEvent<HTMLFormElement>, user: ManagedUser) {
+    event.preventDefault()
+    if (busyUserId) return
+    if (newPassword !== confirmPassword) {
+      setActionError('Las contraseñas no coinciden.')
+      setActionSuccess('')
+      return
+    }
+    setBusyUserId(user.id)
+    setActionError('')
+    setActionSuccess('')
+    try {
+      const result = await resetUserPassword(user.id, newPassword)
+      if (!mountedRef.current) return
+      forgetActivity(user.id)
+      setResettingUserId(null)
+      setNewPassword('')
+      setConfirmPassword('')
+      setActionSuccess(`Contraseña restablecida. Se cerraron ${result.revokedSessions} sesión(es).`)
+    } catch (error: unknown) {
+      if (mountedRef.current) setActionError(getConnectionErrorMessage(error))
     } finally {
       if (mountedRef.current) setBusyUserId(null)
     }
@@ -225,6 +305,8 @@ function UserManagement({ onBack }: UserManagementProps) {
           </button>
         </div>
 
+        {actionError && <p className="form-message form-message--error" role="alert">{actionError}</p>}
+        {actionSuccess && <p className="form-message form-message--success" role="status">{actionSuccess}</p>}
         {loadError && <p className="form-message form-message--error" role="alert">{loadError}</p>}
         {loading && users.length === 0 && <p className="admin-list-state" role="status">Cargando usuarios…</p>}
         {!loading && !loadError && users.length === 0 && <p className="admin-list-state">No hay usuarios registrados.</p>}
@@ -261,11 +343,56 @@ function UserManagement({ onBack }: UserManagementProps) {
                     <button className={`user-toggle-button${user.isActive ? '' : ' user-toggle-button--activate'}`} type="button" disabled={Boolean(busyUserId)} onClick={() => void toggleActive(user)}>
                       {busyUserId === user.id ? 'Guardando…' : user.isActive ? 'Desactivar' : 'Activar'}
                     </button>
+                    <button className="text-button admin-history-button" type="button" disabled={Boolean(busyUserId)} onClick={() => {
+                      setActionError('')
+                      setEditingUserId(editingUserId === user.id ? null : user.id)
+                      setBasicDraft({ name: user.name, email: user.email })
+                    }}>
+                      {editingUserId === user.id ? 'Cancelar edición' : 'Editar datos'}
+                    </button>
+                    <button className="text-button admin-history-button" type="button" disabled={Boolean(busyUserId)} onClick={() => {
+                      setActionError('')
+                      setResettingUserId(resettingUserId === user.id ? null : user.id)
+                      setNewPassword('')
+                      setConfirmPassword('')
+                    }}>
+                      {resettingUserId === user.id ? 'Cancelar restablecimiento' : 'Restablecer contraseña'}
+                    </button>
                     <button className="text-button admin-history-button" type="button" aria-expanded={expandedUserId === user.id} onClick={() => void toggleActivity(user.id)}>
                       {expandedUserId === user.id ? 'Ocultar historial' : 'Historial'}
                     </button>
                   </div>
                 </div>
+                {editingUserId === user.id && (
+                  <form className="admin-user-form admin-user-edit-form" onSubmit={(event) => void saveBasicData(event, user)}>
+                    <div className="field-group">
+                      <label htmlFor={`edit-user-name-${user.id}`}>Nombre</label>
+                      <input id={`edit-user-name-${user.id}`} autoComplete="name" maxLength={120} required value={basicDraft.name} onChange={(event) => setBasicDraft((current) => ({ ...current, name: event.target.value }))} />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor={`edit-user-email-${user.id}`}>Correo</label>
+                      <input id={`edit-user-email-${user.id}`} type="email" autoComplete="email" maxLength={320} required value={basicDraft.email} onChange={(event) => setBasicDraft((current) => ({ ...current, email: event.target.value }))} />
+                    </div>
+                    <button className="secondary-button admin-small-button" type="submit" disabled={Boolean(busyUserId)}>
+                      {busyUserId === user.id ? 'Guardando…' : 'Guardar datos'}
+                    </button>
+                  </form>
+                )}
+                {resettingUserId === user.id && (
+                  <form className="admin-user-form admin-user-edit-form" onSubmit={(event) => void handleResetPassword(event, user)}>
+                    <div className="field-group">
+                      <label htmlFor={`reset-password-${user.id}`}>Nueva contraseña</label>
+                      <input id={`reset-password-${user.id}`} type="password" autoComplete="new-password" minLength={12} maxLength={1024} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor={`confirm-password-${user.id}`}>Confirmar contraseña</label>
+                      <input id={`confirm-password-${user.id}`} type="password" autoComplete="new-password" minLength={12} maxLength={1024} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+                    </div>
+                    <button className="secondary-button admin-small-button" type="submit" disabled={Boolean(busyUserId)}>
+                      {busyUserId === user.id ? 'Restableciendo…' : 'Guardar contraseña'}
+                    </button>
+                  </form>
+                )}
                 {expandedUserId === user.id && (
                   <div className="admin-user-history" aria-label={`Historial de ${user.name}`}>
                     {activityLoading && !activities[user.id] && <p role="status">Cargando historial…</p>}

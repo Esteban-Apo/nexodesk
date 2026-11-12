@@ -15,14 +15,8 @@ import {
 } from '../auth/security.js'
 import { requireAuth, requireCsrf, requireTrustedOrigin } from '../middleware/auth.js'
 import { prisma } from '../lib/prisma.js'
+import { ARGON2_OPTIONS } from '../auth/password.js'
 
-const ARGON2_OPTIONS = {
-  type: argon2.argon2id,
-  memoryCost: 19_456,
-  timeCost: 2,
-  parallelism: 1,
-  hashLength: 32,
-} as const
 const MAX_LOGIN_FAILURES = 8
 const LOGIN_WINDOW_MS = 15 * 60 * 1000
 const MAX_LOGIN_IPS = 10_000

@@ -39,6 +39,8 @@ enum UserActivityType {
   ROLE_CHANGED
   ACTIVATED
   DEACTIVATED
+  PROFILE_UPDATED
+  PASSWORD_RESET
 }
 
 model User {
@@ -137,6 +139,10 @@ model UserActivity {
   toRole        UserRole?
   fromIsActive  Boolean?
   toIsActive    Boolean?
+  fromName      String?          @db.VarChar(120)
+  toName        String?          @db.VarChar(120)
+  fromEmail     String?          @db.VarChar(320)
+  toEmail       String?          @db.VarChar(320)
   createdAt     DateTime         @default(now()) @db.Timestamptz(3)
   actor         User?            @relation("UserActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   subject       User?            @relation("UserActivitySubject", fields: [subjectUserId], references: [id], onDelete: SetNull)

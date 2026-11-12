@@ -8,7 +8,7 @@ import {
   SESSION_EXPIRED_EVENT,
 } from './services/api'
 import { getCurrentUser, logout } from './services/auth'
-import { createTicket, getTickets } from './services/tickets'
+import { createTicket, getTickets, getUnassignedTickets } from './services/tickets'
 import TicketDetail from './components/TicketDetail'
 import LoginForm from './components/LoginForm'
 import UserManagement from './components/UserManagement'
@@ -81,6 +81,9 @@ function App() {
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [ticketsLoading, setTicketsLoading] = useState(true)
   const [ticketsError, setTicketsError] = useState('')
+  const [unassignedTickets, setUnassignedTickets] = useState<Ticket[]>([])
+  const [unassignedLoading, setUnassignedLoading] = useState(false)
+  const [unassignedError, setUnassignedError] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState<TicketPriority>('MEDIUM')
@@ -89,7 +92,9 @@ function App() {
   const [createdCode, setCreatedCode] = useState('')
   const mountedRef = useRef(true)
   const ticketsControllerRef = useRef<AbortController | null>(null)
+  const unassignedControllerRef = useRef<AbortController | null>(null)
   const createControllerRef = useRef<AbortController | null>(null)
+  const isAdminSession = authState.status === 'signed-in' && authState.user.role === 'ADMIN'
 
   const navigateTo = useCallback((nextPath: string) => {
     const previousPath = window.location.pathname
@@ -114,25 +119,83 @@ function App() {
     navigateTo(nextPath)
   }
 
+  function renderTicketList(items: Ticket[], ariaLabel: string) {
+    return (
+      <ul className="ticket-list" aria-label={ariaLabel}>
+        {items.map((ticket) => (
+          <li className="ticket-item" key={ticket.id}>
+            <a
+              className="ticket-link"
+              href={`/tickets/${encodeURIComponent(ticket.code)}`}
+              onClick={(event) => handleInternalLink(event, `/tickets/${encodeURIComponent(ticket.code)}`)}
+            >
+              <div className="ticket-item-topline">
+                <span className="ticket-code">{ticket.code}</span>
+                <time dateTime={ticket.createdAt}>{dateFormatter.format(new Date(ticket.createdAt))}</time>
+              </div>
+              <h3>{ticket.title}</h3>
+              <p className="ticket-description">{ticket.description}</p>
+              <div className="ticket-meta">
+                <span className={`ticket-badge ticket-badge--priority-${ticket.priority.toLowerCase()}`}>
+                  <span className="badge-dot" aria-hidden="true" />
+                  {priorityLabels[ticket.priority]}
+                </span>
+                <span className={`ticket-badge ticket-badge--status-${ticket.status.toLowerCase()}`}>
+                  {statusLabels[ticket.status]}
+                </span>
+                <span className="ticket-badge">
+                  {ticket.assignedTechnician ? `Técnico: ${ticket.assignedTechnician.name}` : 'Sin asignar'}
+                </span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
   const refreshTickets = useCallback(async () => {
     ticketsControllerRef.current?.abort()
+    unassignedControllerRef.current?.abort()
     const controller = new AbortController()
+    const unassignedController = isAdminSession ? new AbortController() : null
     ticketsControllerRef.current = controller
+    unassignedControllerRef.current = unassignedController
     setTicketsLoading(true)
     setTicketsError('')
-
-    try {
-      const latestTickets = await getTickets(controller.signal)
-      if (!controller.signal.aborted && mountedRef.current) setTickets(latestTickets)
-    } catch (error) {
-      if (!controller.signal.aborted && mountedRef.current) {
-        setTicketsError(getConnectionErrorMessage(error))
-      }
-    } finally {
-      if (!controller.signal.aborted && mountedRef.current) setTicketsLoading(false)
-      if (ticketsControllerRef.current === controller) ticketsControllerRef.current = null
+    if (isAdminSession) {
+      setUnassignedLoading(true)
+      setUnassignedError('')
     }
-  }, [])
+
+    const ticketsRequest = getTickets(controller.signal)
+      .then((latestTickets) => {
+        if (!controller.signal.aborted && mountedRef.current) setTickets(latestTickets)
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted && mountedRef.current) setTicketsError(getConnectionErrorMessage(error))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted && mountedRef.current) setTicketsLoading(false)
+        if (ticketsControllerRef.current === controller) ticketsControllerRef.current = null
+      })
+
+    const unassignedRequest = unassignedController
+      ? getUnassignedTickets(unassignedController.signal)
+          .then((latestTickets) => {
+            if (!unassignedController.signal.aborted && mountedRef.current) setUnassignedTickets(latestTickets)
+          })
+          .catch((error: unknown) => {
+            if (!unassignedController.signal.aborted && mountedRef.current) setUnassignedError(getConnectionErrorMessage(error))
+          })
+          .finally(() => {
+            if (!unassignedController.signal.aborted && mountedRef.current) setUnassignedLoading(false)
+            if (unassignedControllerRef.current === unassignedController) unassignedControllerRef.current = null
+          })
+      : Promise.resolve()
+
+    await Promise.all([ticketsRequest, unassignedRequest])
+  }, [isAdminSession])
 
   useEffect(() => {
     mountedRef.current = true
@@ -149,6 +212,7 @@ function App() {
       window.removeEventListener('popstate', handlePopState)
       mountedRef.current = false
       ticketsControllerRef.current?.abort()
+      unassignedControllerRef.current?.abort()
       createControllerRef.current?.abort()
     }
   }, [])
@@ -172,8 +236,10 @@ function App() {
     function handleSessionExpired() {
       if (!mountedRef.current) return
       ticketsControllerRef.current?.abort()
+      unassignedControllerRef.current?.abort()
       createControllerRef.current?.abort()
       setTickets([])
+      setUnassignedTickets([])
       setAuthState({ status: 'signed-out' })
     }
 
@@ -183,29 +249,13 @@ function App() {
 
   useEffect(() => {
     if (path !== '/' || authState.status !== 'signed-in') return
-    const controller = new AbortController()
-    ticketsControllerRef.current?.abort()
-    ticketsControllerRef.current = controller
-
-    void getTickets(controller.signal)
-      .then((latestTickets) => {
-        if (!controller.signal.aborted && mountedRef.current) setTickets(latestTickets)
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted && mountedRef.current) {
-          setTicketsError(getConnectionErrorMessage(error))
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted && mountedRef.current) setTicketsLoading(false)
-        if (ticketsControllerRef.current === controller) ticketsControllerRef.current = null
-      })
-
+    const refreshHandle = window.setTimeout(() => void refreshTickets(), 0)
     return () => {
-      controller.abort()
-      if (ticketsControllerRef.current === controller) ticketsControllerRef.current = null
+      window.clearTimeout(refreshHandle)
+      ticketsControllerRef.current?.abort()
+      unassignedControllerRef.current?.abort()
     }
-  }, [path, authState.status])
+  }, [path, authState.status, refreshTickets])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -289,8 +339,10 @@ function App() {
       await logout()
       if (!mountedRef.current) return
       ticketsControllerRef.current?.abort()
+      unassignedControllerRef.current?.abort()
       createControllerRef.current?.abort()
       setTickets([])
+      setUnassignedTickets([])
       setAuthState({ status: 'signed-out' })
     } catch (error: unknown) {
       if (mountedRef.current) setLogoutError(getConnectionErrorMessage(error))
@@ -415,12 +467,49 @@ function App() {
           <h1 id="page-title">¿En qué podemos ayudarte?</h1>
           <p className="page-description">
             {currentUser?.role === 'TECHNICIAN'
-              ? 'Revisa las solicitudes disponibles y actualiza su estado durante la atención.'
+              ? 'Revisa los tickets asignados a tu cuenta y actualiza su estado durante la atención.'
               : currentUser?.role === 'ADMIN'
                 ? 'Consulta las solicitudes y gestiona los estados permitidos.'
                 : 'Crea una solicitud y nuestro equipo te ayudará a resolverla.'}
           </p>
         </section>
+
+        {isAdminSession && (
+          <section className="panel tickets-panel admin-unassigned-panel" aria-labelledby="unassigned-tickets-title">
+            <div className="panel-heading tickets-heading">
+              <div className="heading-icon heading-icon--violet" aria-hidden="true">↗</div>
+              <div className="tickets-heading-copy">
+                <p className="section-kicker">Bandeja de administración</p>
+                <h2 id="unassigned-tickets-title">Tickets sin asignar</h2>
+              </div>
+              <span className="ticket-count" aria-label={`${unassignedTickets.length} tickets sin asignar`}>
+                {unassignedTickets.length}
+              </span>
+              <button
+                className="refresh-button"
+                type="button"
+                onClick={() => void refreshTickets()}
+                disabled={ticketsLoading || unassignedLoading}
+                aria-label="Actualizar tickets sin asignar"
+              >
+                <span aria-hidden="true">↻</span>
+                <span className="refresh-button-label">Actualizar</span>
+              </button>
+            </div>
+            {unassignedError && <p className="form-message form-message--error" role="alert">{unassignedError}</p>}
+            {unassignedLoading && unassignedTickets.length === 0 && (
+              <div className="list-state" role="status"><span className="spinner" aria-hidden="true" /><p>Cargando tickets sin asignar…</p></div>
+            )}
+            {!unassignedLoading && !unassignedError && unassignedTickets.length === 0 && (
+              <div className="list-state empty-state">
+                <span className="empty-illustration" aria-hidden="true">✓</span>
+                <h3>La bandeja está al día</h3>
+                <p>Los nuevos tickets sin técnico aparecerán aquí.</p>
+              </div>
+            )}
+            {unassignedTickets.length > 0 && renderTicketList(unassignedTickets, 'Tickets sin asignar')}
+          </section>
+        )}
 
         <div className={`workspace-grid${canCreateTickets ? '' : ' workspace-grid--list-only'}`}>
           {canCreateTickets && (
@@ -503,13 +592,15 @@ function App() {
               <div className="heading-icon heading-icon--blue" aria-hidden="true">▤</div>
               <div className="tickets-heading-copy">
                 <p className="section-kicker">Seguimiento</p>
-                <h2 id="tickets-title">Solicitudes recientes</h2>
+                <h2 id="tickets-title">
+                  {currentUser?.role === 'ADMIN' ? 'Todos los tickets' : currentUser?.role === 'TECHNICIAN' ? 'Tickets asignados a mí' : 'Mis solicitudes'}
+                </h2>
               </div>
               <button
                 className="refresh-button"
                 type="button"
                 onClick={() => void refreshTickets()}
-                disabled={ticketsLoading}
+                disabled={ticketsLoading || unassignedLoading}
                 aria-label="Actualizar lista de solicitudes"
               >
                 <span aria-hidden="true">↻</span>
@@ -540,7 +631,7 @@ function App() {
                 <span className="empty-illustration" aria-hidden="true">✳</span>
                 <h3>Aún no hay solicitudes</h3>
                 <p>{currentUser?.role === 'TECHNICIAN'
-                  ? 'Las solicitudes disponibles para atención técnica aparecerán aquí.'
+                  ? 'Los tickets asignados a tu cuenta aparecerán aquí.'
                   : 'Cuando envíes una solicitud, aparecerá aquí para que puedas seguirla.'}</p>
               </div>
             )}
@@ -548,35 +639,7 @@ function App() {
             {tickets.length > 0 && (
               <>
                 {ticketsLoading && <p className="refreshing-note" role="status">Actualizando lista…</p>}
-                <ul className="ticket-list" aria-label="Solicitudes registradas">
-                  {tickets.map((ticket) => (
-                    <li className="ticket-item" key={ticket.id}>
-                      <a
-                        className="ticket-link"
-                        href={`/tickets/${encodeURIComponent(ticket.code)}`}
-                        onClick={(event) =>
-                          handleInternalLink(event, `/tickets/${encodeURIComponent(ticket.code)}`)
-                        }
-                      >
-                        <div className="ticket-item-topline">
-                          <span className="ticket-code">{ticket.code}</span>
-                          <time dateTime={ticket.createdAt}>{dateFormatter.format(new Date(ticket.createdAt))}</time>
-                        </div>
-                        <h3>{ticket.title}</h3>
-                        <p className="ticket-description">{ticket.description}</p>
-                        <div className="ticket-meta">
-                          <span className={`ticket-badge ticket-badge--priority-${ticket.priority.toLowerCase()}`}>
-                            <span className="badge-dot" aria-hidden="true" />
-                            {priorityLabels[ticket.priority]}
-                          </span>
-                          <span className={`ticket-badge ticket-badge--status-${ticket.status.toLowerCase()}`}>
-                            {statusLabels[ticket.status]}
-                          </span>
-                        </div>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                {renderTicketList(tickets, 'Tickets de NexoDesk')}
               </>
             )}
           </section>

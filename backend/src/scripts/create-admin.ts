@@ -1,17 +1,9 @@
 import { emitKeypressEvents } from 'node:readline'
 import { createInterface } from 'node:readline/promises'
-import argon2 from 'argon2'
 import { UserRole } from '../generated/prisma/client.js'
 import { logAuthError } from '../auth/security.js'
 import { prisma } from '../lib/prisma.js'
-
-const ARGON2_OPTIONS = {
-  type: argon2.argon2id,
-  memoryCost: 19_456,
-  timeCost: 2,
-  parallelism: 1,
-  hashLength: 32,
-} as const
+import { hashPassword, validatePassword } from '../auth/password.js'
 
 class AdminSetupError extends Error {}
 
@@ -75,12 +67,12 @@ async function createFirstAdministrator(): Promise<void> {
 
   const password = await readHidden('Contraseña (mínimo 12 caracteres): ')
   const confirmation = await readHidden('Repite la contraseña: ')
-  if ([...password].length < 12 || Buffer.byteLength(password, 'utf8') > 1024) {
+  if (!validatePassword(password)) {
     throw new AdminSetupError('La contraseña debe tener entre 12 caracteres y 1024 bytes.')
   }
   if (password !== confirmation) throw new AdminSetupError('Las contraseñas no coinciden.')
 
-  const passwordHash = await argon2.hash(password, ARGON2_OPTIONS)
+  const passwordHash = await hashPassword(password)
   await prisma.$transaction(async (transaction) => {
     // Prisma cannot deserialize PostgreSQL's `void` return value from the lock function.
     await transaction.$queryRaw<Array<{ lock: string }>>`

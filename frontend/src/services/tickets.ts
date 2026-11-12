@@ -103,8 +103,8 @@ async function assertResponse(response: Response): Promise<void> {
   if (!response.ok) throw await readApiError(response)
 }
 
-export async function getTickets(signal?: AbortSignal): Promise<Ticket[]> {
-  const response = await fetch(`${API_BASE_URL}/api/tickets`, { credentials: 'include', signal })
+async function getTicketList(path: string, signal?: AbortSignal): Promise<Ticket[]> {
+  const response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include', signal })
   await assertResponse(response)
 
   let payload: unknown
@@ -119,6 +119,14 @@ export async function getTickets(signal?: AbortSignal): Promise<Ticket[]> {
   }
 
   return payload.map(parseTicket)
+}
+
+export async function getTickets(signal?: AbortSignal): Promise<Ticket[]> {
+  return getTicketList('/api/tickets', signal)
+}
+
+export async function getUnassignedTickets(signal?: AbortSignal): Promise<Ticket[]> {
+  return getTicketList('/api/tickets/unassigned', signal)
 }
 
 export async function getTicketByCode(code: string, signal?: AbortSignal): Promise<Ticket> {

@@ -33,6 +33,10 @@ export type UserActivityMinAggregateOutputType = {
   toRole: $Enums.UserRole | null
   fromIsActive: boolean | null
   toIsActive: boolean | null
+  fromName: string | null
+  toName: string | null
+  fromEmail: string | null
+  toEmail: string | null
   createdAt: Date | null
 }
 
@@ -45,6 +49,10 @@ export type UserActivityMaxAggregateOutputType = {
   toRole: $Enums.UserRole | null
   fromIsActive: boolean | null
   toIsActive: boolean | null
+  fromName: string | null
+  toName: string | null
+  fromEmail: string | null
+  toEmail: string | null
   createdAt: Date | null
 }
 
@@ -57,6 +65,10 @@ export type UserActivityCountAggregateOutputType = {
   toRole: number
   fromIsActive: number
   toIsActive: number
+  fromName: number
+  toName: number
+  fromEmail: number
+  toEmail: number
   createdAt: number
   _all: number
 }
@@ -71,6 +83,10 @@ export type UserActivityMinAggregateInputType = {
   toRole?: true
   fromIsActive?: true
   toIsActive?: true
+  fromName?: true
+  toName?: true
+  fromEmail?: true
+  toEmail?: true
   createdAt?: true
 }
 
@@ -83,6 +99,10 @@ export type UserActivityMaxAggregateInputType = {
   toRole?: true
   fromIsActive?: true
   toIsActive?: true
+  fromName?: true
+  toName?: true
+  fromEmail?: true
+  toEmail?: true
   createdAt?: true
 }
 
@@ -95,6 +115,10 @@ export type UserActivityCountAggregateInputType = {
   toRole?: true
   fromIsActive?: true
   toIsActive?: true
+  fromName?: true
+  toName?: true
+  fromEmail?: true
+  toEmail?: true
   createdAt?: true
   _all?: true
 }
@@ -180,6 +204,10 @@ export type UserActivityGroupByOutputType = {
   toRole: $Enums.UserRole | null
   fromIsActive: boolean | null
   toIsActive: boolean | null
+  fromName: string | null
+  toName: string | null
+  fromEmail: string | null
+  toEmail: string | null
   createdAt: Date
   _count: UserActivityCountAggregateOutputType | null
   _min: UserActivityMinAggregateOutputType | null
@@ -213,6 +241,10 @@ export type UserActivityWhereInput = {
   toRole?: Prisma.EnumUserRoleNullableFilter<"UserActivity"> | $Enums.UserRole | null
   fromIsActive?: Prisma.BoolNullableFilter<"UserActivity"> | boolean | null
   toIsActive?: Prisma.BoolNullableFilter<"UserActivity"> | boolean | null
+  fromName?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  toName?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  fromEmail?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  toEmail?: Prisma.StringNullableFilter<"UserActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UserActivity"> | Date | string
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   subject?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -227,6 +259,10 @@ export type UserActivityOrderByWithRelationInput = {
   toRole?: Prisma.SortOrderInput | Prisma.SortOrder
   fromIsActive?: Prisma.SortOrderInput | Prisma.SortOrder
   toIsActive?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromName?: Prisma.SortOrderInput | Prisma.SortOrder
+  toName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  toEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   actor?: Prisma.UserOrderByWithRelationInput
   subject?: Prisma.UserOrderByWithRelationInput
@@ -244,6 +280,10 @@ export type UserActivityWhereUniqueInput = Prisma.AtLeast<{
   toRole?: Prisma.EnumUserRoleNullableFilter<"UserActivity"> | $Enums.UserRole | null
   fromIsActive?: Prisma.BoolNullableFilter<"UserActivity"> | boolean | null
   toIsActive?: Prisma.BoolNullableFilter<"UserActivity"> | boolean | null
+  fromName?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  toName?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  fromEmail?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  toEmail?: Prisma.StringNullableFilter<"UserActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UserActivity"> | Date | string
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   subject?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -258,6 +298,10 @@ export type UserActivityOrderByWithAggregationInput = {
   toRole?: Prisma.SortOrderInput | Prisma.SortOrder
   fromIsActive?: Prisma.SortOrderInput | Prisma.SortOrder
   toIsActive?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromName?: Prisma.SortOrderInput | Prisma.SortOrder
+  toName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  toEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserActivityCountOrderByAggregateInput
   _max?: Prisma.UserActivityMaxOrderByAggregateInput
@@ -276,6 +320,10 @@ export type UserActivityScalarWhereWithAggregatesInput = {
   toRole?: Prisma.EnumUserRoleNullableWithAggregatesFilter<"UserActivity"> | $Enums.UserRole | null
   fromIsActive?: Prisma.BoolNullableWithAggregatesFilter<"UserActivity"> | boolean | null
   toIsActive?: Prisma.BoolNullableWithAggregatesFilter<"UserActivity"> | boolean | null
+  fromName?: Prisma.StringNullableWithAggregatesFilter<"UserActivity"> | string | null
+  toName?: Prisma.StringNullableWithAggregatesFilter<"UserActivity"> | string | null
+  fromEmail?: Prisma.StringNullableWithAggregatesFilter<"UserActivity"> | string | null
+  toEmail?: Prisma.StringNullableWithAggregatesFilter<"UserActivity"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserActivity"> | Date | string
 }
 
@@ -286,6 +334,10 @@ export type UserActivityCreateInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
   actor?: Prisma.UserCreateNestedOneWithoutAdministrativeActionsInput
   subject?: Prisma.UserCreateNestedOneWithoutAdministrativeHistoryInput
@@ -300,6 +352,10 @@ export type UserActivityUncheckedCreateInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -310,6 +366,10 @@ export type UserActivityUpdateInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.UserUpdateOneWithoutAdministrativeActionsNestedInput
   subject?: Prisma.UserUpdateOneWithoutAdministrativeHistoryNestedInput
@@ -324,6 +384,10 @@ export type UserActivityUncheckedUpdateInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -336,6 +400,10 @@ export type UserActivityCreateManyInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -346,6 +414,10 @@ export type UserActivityUpdateManyMutationInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -358,6 +430,10 @@ export type UserActivityUncheckedUpdateManyInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -380,6 +456,10 @@ export type UserActivityCountOrderByAggregateInput = {
   toRole?: Prisma.SortOrder
   fromIsActive?: Prisma.SortOrder
   toIsActive?: Prisma.SortOrder
+  fromName?: Prisma.SortOrder
+  toName?: Prisma.SortOrder
+  fromEmail?: Prisma.SortOrder
+  toEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -392,6 +472,10 @@ export type UserActivityMaxOrderByAggregateInput = {
   toRole?: Prisma.SortOrder
   fromIsActive?: Prisma.SortOrder
   toIsActive?: Prisma.SortOrder
+  fromName?: Prisma.SortOrder
+  toName?: Prisma.SortOrder
+  fromEmail?: Prisma.SortOrder
+  toEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -404,6 +488,10 @@ export type UserActivityMinOrderByAggregateInput = {
   toRole?: Prisma.SortOrder
   fromIsActive?: Prisma.SortOrder
   toIsActive?: Prisma.SortOrder
+  fromName?: Prisma.SortOrder
+  toName?: Prisma.SortOrder
+  fromEmail?: Prisma.SortOrder
+  toEmail?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -510,6 +598,10 @@ export type UserActivityCreateWithoutActorInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
   subject?: Prisma.UserCreateNestedOneWithoutAdministrativeHistoryInput
 }
@@ -522,6 +614,10 @@ export type UserActivityUncheckedCreateWithoutActorInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -542,6 +638,10 @@ export type UserActivityCreateWithoutSubjectInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
   actor?: Prisma.UserCreateNestedOneWithoutAdministrativeActionsInput
 }
@@ -554,6 +654,10 @@ export type UserActivityUncheckedCreateWithoutSubjectInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -595,6 +699,10 @@ export type UserActivityScalarWhereInput = {
   toRole?: Prisma.EnumUserRoleNullableFilter<"UserActivity"> | $Enums.UserRole | null
   fromIsActive?: Prisma.BoolNullableFilter<"UserActivity"> | boolean | null
   toIsActive?: Prisma.BoolNullableFilter<"UserActivity"> | boolean | null
+  fromName?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  toName?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  fromEmail?: Prisma.StringNullableFilter<"UserActivity"> | string | null
+  toEmail?: Prisma.StringNullableFilter<"UserActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UserActivity"> | Date | string
 }
 
@@ -622,6 +730,10 @@ export type UserActivityCreateManyActorInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -633,6 +745,10 @@ export type UserActivityCreateManySubjectInput = {
   toRole?: $Enums.UserRole | null
   fromIsActive?: boolean | null
   toIsActive?: boolean | null
+  fromName?: string | null
+  toName?: string | null
+  fromEmail?: string | null
+  toEmail?: string | null
   createdAt?: Date | string
 }
 
@@ -643,6 +759,10 @@ export type UserActivityUpdateWithoutActorInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subject?: Prisma.UserUpdateOneWithoutAdministrativeHistoryNestedInput
 }
@@ -655,6 +775,10 @@ export type UserActivityUncheckedUpdateWithoutActorInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -666,6 +790,10 @@ export type UserActivityUncheckedUpdateManyWithoutActorInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -676,6 +804,10 @@ export type UserActivityUpdateWithoutSubjectInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.UserUpdateOneWithoutAdministrativeActionsNestedInput
 }
@@ -688,6 +820,10 @@ export type UserActivityUncheckedUpdateWithoutSubjectInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -699,6 +835,10 @@ export type UserActivityUncheckedUpdateManyWithoutSubjectInput = {
   toRole?: Prisma.NullableEnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole | null
   fromIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   toIsActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  fromName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -713,6 +853,10 @@ export type UserActivitySelect<ExtArgs extends runtime.Types.Extensions.Internal
   toRole?: boolean
   fromIsActive?: boolean
   toIsActive?: boolean
+  fromName?: boolean
+  toName?: boolean
+  fromEmail?: boolean
+  toEmail?: boolean
   createdAt?: boolean
   actor?: boolean | Prisma.UserActivity$actorArgs<ExtArgs>
   subject?: boolean | Prisma.UserActivity$subjectArgs<ExtArgs>
@@ -727,6 +871,10 @@ export type UserActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   toRole?: boolean
   fromIsActive?: boolean
   toIsActive?: boolean
+  fromName?: boolean
+  toName?: boolean
+  fromEmail?: boolean
+  toEmail?: boolean
   createdAt?: boolean
   actor?: boolean | Prisma.UserActivity$actorArgs<ExtArgs>
   subject?: boolean | Prisma.UserActivity$subjectArgs<ExtArgs>
@@ -741,6 +889,10 @@ export type UserActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   toRole?: boolean
   fromIsActive?: boolean
   toIsActive?: boolean
+  fromName?: boolean
+  toName?: boolean
+  fromEmail?: boolean
+  toEmail?: boolean
   createdAt?: boolean
   actor?: boolean | Prisma.UserActivity$actorArgs<ExtArgs>
   subject?: boolean | Prisma.UserActivity$subjectArgs<ExtArgs>
@@ -755,10 +907,14 @@ export type UserActivitySelectScalar = {
   toRole?: boolean
   fromIsActive?: boolean
   toIsActive?: boolean
+  fromName?: boolean
+  toName?: boolean
+  fromEmail?: boolean
+  toEmail?: boolean
   createdAt?: boolean
 }
 
-export type UserActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "actorUserId" | "subjectUserId" | "fromRole" | "toRole" | "fromIsActive" | "toIsActive" | "createdAt", ExtArgs["result"]["userActivity"]>
+export type UserActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "actorUserId" | "subjectUserId" | "fromRole" | "toRole" | "fromIsActive" | "toIsActive" | "fromName" | "toName" | "fromEmail" | "toEmail" | "createdAt", ExtArgs["result"]["userActivity"]>
 export type UserActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   actor?: boolean | Prisma.UserActivity$actorArgs<ExtArgs>
   subject?: boolean | Prisma.UserActivity$subjectArgs<ExtArgs>
@@ -787,6 +943,10 @@ export type $UserActivityPayload<ExtArgs extends runtime.Types.Extensions.Intern
     toRole: $Enums.UserRole | null
     fromIsActive: boolean | null
     toIsActive: boolean | null
+    fromName: string | null
+    toName: string | null
+    fromEmail: string | null
+    toEmail: string | null
     createdAt: Date
   }, ExtArgs["result"]["userActivity"]>
   composites: {}
@@ -1221,6 +1381,10 @@ export interface UserActivityFieldRefs {
   readonly toRole: Prisma.FieldRef<"UserActivity", 'UserRole'>
   readonly fromIsActive: Prisma.FieldRef<"UserActivity", 'Boolean'>
   readonly toIsActive: Prisma.FieldRef<"UserActivity", 'Boolean'>
+  readonly fromName: Prisma.FieldRef<"UserActivity", 'String'>
+  readonly toName: Prisma.FieldRef<"UserActivity", 'String'>
+  readonly fromEmail: Prisma.FieldRef<"UserActivity", 'String'>
+  readonly toEmail: Prisma.FieldRef<"UserActivity", 'String'>
   readonly createdAt: Prisma.FieldRef<"UserActivity", 'DateTime'>
 }
 

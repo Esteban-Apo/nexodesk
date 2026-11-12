@@ -154,6 +154,10 @@ export const UserActivityScalarFieldEnum = {
   toRole: 'toRole',
   fromIsActive: 'fromIsActive',
   toIsActive: 'toIsActive',
+  fromName: 'fromName',
+  toName: 'toName',
+  fromEmail: 'fromEmail',
+  toEmail: 'toEmail',
   createdAt: 'createdAt'
 } as const
 

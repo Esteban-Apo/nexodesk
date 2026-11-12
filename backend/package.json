@@ -4,13 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "npm run build && node test/ticket-validation.test.mjs && node test/tickets.integration.test.mjs",
+    "test": "node test/preflight.mjs && npm run build && node test/preflight.test.mjs && node test/ticket-validation.test.mjs && node test/admin-recovery.test.mjs && node test/tickets.integration.test.mjs",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "auth:create-admin": "tsx src/scripts/create-admin.ts"
+    "auth:create-admin": "tsx src/scripts/create-admin.ts",
+    "auth:recover-admin": "tsx src/scripts/recover-admin.ts"
   },
   "keywords": [],
   "author": "",

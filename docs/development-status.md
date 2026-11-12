@@ -1,6 +1,6 @@
 # Estado de desarrollo
 
-Última revisión: 21 de octubre de 2026.
+Última revisión: 8 de noviembre de 2026.
 
 ## Implementado
 
@@ -34,7 +34,9 @@
 - Historial administrativo de creación, cambios de rol y activación de usuarios, con actor derivado de la sesión. Las respuestas omiten hashes de contraseña y tokens.
 - Asignación y retiro de técnicos desde el detalle. Solo admite usuarios activos con rol `TECHNICIAN`; los cambios registran actor y técnico anterior/nuevo. Al desactivar o degradar un técnico, sus tickets se desasignan y conservan las actividades anteriores.
 - La migración de autorización renombra `AGENT` a `TECHNICIAN` preservando las cuentas y agrega `REQUESTER`; una segunda migración cambia el rol predeterminado a `REQUESTER`. No modifica asignaciones ni reatribuye tickets históricos.
-- Scripts del backend: `dev` (`tsx watch`), `build` (`tsc`), `start` (`node dist/server.js`), `prisma:generate`, `prisma:migrate` y `auth:create-admin`.
+- Edición de nombre y correo de usuarios y restablecimiento administrativo de contraseña (`POST /api/users/:id/password`), con revocación de sesiones. Ambas acciones quedan en el historial administrativo.
+- `npm run auth:recover-admin` restablece desde la terminal la contraseña de una cuenta `ADMIN` olvidada y registra el evento sin actor.
+- Scripts del backend: `dev` (`tsx watch`), `build` (`tsc`), `start` (`node dist/server.js`), `prisma:generate`, `prisma:migrate`, `auth:create-admin` y `auth:recover-admin`.
 - Dependencias instaladas en ambas carpetas y archivos de lock npm presentes.
 
 ## Verificaciones realizadas
@@ -76,7 +78,10 @@
 - Implementar comentarios e historial conversacional de tickets.
 - Crear o confirmar una cuenta administradora local y comprobar el inicio de sesión desde el navegador.
 - Implementar el flujo OIDC real solo después de elegir el proveedor corporativo, revisar su configuración y establecer el proceso administrativo para vincular `provider + subject`.
-- Implementar gestión de cuentas, recuperación/cambio de contraseña, rotación de sesiones y limpieza periódica de sesiones expiradas.
+- Permitir que cada usuario cambie su propia contraseña (hoy solo la restablece un administrador o la CLI de recuperación).
+- Implementar rotación de sesiones y limpieza periódica de sesiones expiradas.
+- Comprobar en navegador el panel `/admin/users` con una sesión `ADMIN` (edición, restablecimiento e historial).
+- Revisar el aviso de `pg` durante las pruebas (`client.query()` concurrente), que dejará de funcionar en pg@9.
 
 ## Autenticación corporativa — Fase 1 — 20 de octubre de 2026
 
@@ -135,3 +140,22 @@
 - `npx prisma migrate deploy --config prisma7.config.ts` aplicó la migración correctamente. `npm test` pasó 3 pruebas de validación de tickets, 19 pruebas adicionales y de integración HTTP/PostgreSQL (22 en total), sin fallos ni pruebas omitidas. Se verificaron permisos, creación/hash seguro, rol, activación/desactivación, revocación de sesión, actor de auditoría, asignación válida/inválida, visibilidad y persistencia de datos e historial.
 - `npm run build` en backend y frontend, `npm run lint` en frontend, `npx prisma validate --config prisma7.config.ts` y `git diff --check` finalizaron correctamente. El backend no define un script `lint`; TypeScript se comprobó con `npm run build`.
 - No se hizo una comprobación visual del panel autenticado en navegador. Las pruebas de HTTP ejecutaron los endpoints reales contra PostgreSQL; para revisar las pantallas, iniciar ambos servicios e ingresar con una cuenta `ADMIN` existente.
+
+## Edición de cuentas, recuperación y auditoría — Fase 4 — 8 de noviembre de 2026
+
+- `PATCH /api/users/:id` acepta además `name` y `email` (normalizado en minúsculas); un correo duplicado responde 409. `POST /api/users/:id/password` exige `ADMIN` y CSRF, guarda el hash Argon2id y revoca las sesiones activas del usuario.
+- La configuración de Argon2id y la validación de contraseñas se centralizaron en `backend/src/auth/password.ts`, compartido por la API y los scripts de CLI.
+- `npm run auth:recover-admin` lista las cuentas `ADMIN`, pide el correo y la nueva contraseña oculta, solo actualiza cuentas que siguen siendo `ADMIN` (condición incluida en la escritura) y revoca sus sesiones.
+- La migración aditiva `20261108120000_user_activity_profile_password` agrega `PROFILE_UPDATED` y `PASSWORD_RESET` a `UserActivityType` y las columnas nullable `fromName`, `toName`, `fromEmail` y `toEmail` a `UserActivity`. No modifica actividades existentes. Se aplicó a `nexodesk` en `localhost:5433` y `prisma migrate diff` confirmó que la base coincide con el esquema.
+- Los cambios de nombre/correo registran valores anteriores y nuevos solo de los campos que cambiaron; una edición sin cambios no genera evento. Los restablecimientos registran `PASSWORD_RESET` con el administrador como actor, o actor nulo si provienen de la CLI. El historial nunca incluye contraseñas ni hashes.
+- El panel `/admin/users` muestra estos eventos en español e invalida el historial en caché del usuario después de editar, cambiar rol, activar/desactivar o restablecer la contraseña.
+- `npm test` pasó 5 pruebas de validación, 5 de recuperación de administrador y 19 de integración HTTP/PostgreSQL (29 en total), sin fallos ni omisiones. `npm run build` y `npm run lint` del frontend y `git diff --check` finalizaron correctamente.
+- No se hizo una comprobación visual del panel en navegador durante esta fase.
+
+## Ciclo de vida y asignación de tickets — Fase 2 — 8 de noviembre de 2026
+
+- La relación nullable `Ticket.assignedTechnicianId` y sus relaciones con `User` y `TicketActivity` ya existían desde `20261021130000_user_management_ticket_assignment`; no se necesita otra migración. Los tickets históricos mantienen `NULL` cuando no tenían asignación.
+- `PATCH /api/tickets/:code/assignment` (ADMIN + CSRF) asigna, reasigna o desasigna en una transacción que bloquea el técnico y el ticket. El destino debe ser un usuario activo con rol `TECHNICIAN`. Cada cambio registra actor y técnico anterior/nuevo en `TicketActivity`; desactivar un técnico conserva los eventos y desasigna sus tickets.
+- `GET /api/tickets` usa el filtro central: ADMIN ve todos, TECHNICIAN solo tickets asignados a su identidad, y REQUESTER solo los propios. `GET /api/tickets/unassigned` expone la bandeja pendiente únicamente a ADMIN. Detalle, historial y cambios de estado respetan el mismo alcance.
+- La interfaz muestra la bandeja de tickets sin asignar para ADMIN, el responsable en las filas y detalle, acciones de asignación/reasignación con técnicos activos, y la lista de asignados para TECHNICIAN.
+- Se agregó `backend/test/preflight.mjs`: el script de pruebas y la suite HTTP rechazan cualquier `DATABASE_URL` cuyo nombre de base no sea exactamente `nexodesk_test`. `preflight.test.mjs` comprueba el rechazo de la base principal antes de iniciar las pruebas de integración.

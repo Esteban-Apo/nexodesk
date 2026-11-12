@@ -1,9 +1,9 @@
-import argon2 from 'argon2'
 import { Router, type Request } from 'express'
 import { Prisma, TicketActivityType, UserActivityType, UserRole } from '../generated/prisma/client.js'
 import { logAuthError } from '../auth/security.js'
 import { prisma } from '../lib/prisma.js'
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js'
+import { hashPassword, validatePassword } from '../auth/password.js'
 
 type CreateUserInput = {
   name: string
@@ -17,6 +17,8 @@ type CreateUserValidation =
   | { valid: false; error: string }
 
 type UpdateUserInput = {
+  name?: string
+  email?: string
   role?: UserRole
   isActive?: boolean
 }
@@ -25,13 +27,6 @@ type UpdateUserValidation =
   | { valid: true; value: UpdateUserInput }
   | { valid: false; error: string }
 
-const ARGON2_OPTIONS = {
-  type: argon2.argon2id,
-  memoryCost: 19_456,
-  timeCost: 2,
-  parallelism: 1,
-  hashLength: 32,
-} as const
 const allowedRoles = new Set<string>(Object.values(UserRole))
 const userSelect = {
   id: true,
@@ -49,6 +44,10 @@ const userActivitySelect = {
   toRole: true,
   fromIsActive: true,
   toIsActive: true,
+  fromName: true,
+  toName: true,
+  fromEmail: true,
+  toEmail: true,
   createdAt: true,
   actor: { select: { id: true, name: true } },
 } satisfies Prisma.UserActivitySelect
@@ -90,11 +89,7 @@ export function validateCreateUserInput(input: unknown): CreateUserValidation {
     return { valid: false, error: 'Ingresa una dirección de correo válida.' }
   }
 
-  if (
-    typeof input.password !== 'string' ||
-    [...input.password].length < 12 ||
-    Buffer.byteLength(input.password, 'utf8') > 1024
-  ) {
+  if (typeof input.password !== 'string' || !validatePassword(input.password)) {
     return { valid: false, error: 'La contraseña debe tener al menos 12 caracteres y no superar 1024 bytes.' }
   }
 
@@ -112,9 +107,9 @@ export function validateCreateUserInput(input: unknown): CreateUserValidation {
 export function validateUpdateUserInput(input: unknown): UpdateUserValidation {
   if (!isRecord(input)) return { valid: false, error: 'El cuerpo debe ser un objeto JSON.' }
 
-  const unknownFields = Object.keys(input).filter((field) => !['role', 'isActive'].includes(field))
+  const unknownFields = Object.keys(input).filter((field) => !['name', 'email', 'role', 'isActive'].includes(field))
   if (unknownFields.length > 0) {
-    return { valid: false, error: 'Solo se pueden actualizar role e isActive.' }
+    return { valid: false, error: 'Solo se pueden actualizar name, email, role e isActive.' }
   }
   if (Object.keys(input).length === 0) {
     return { valid: false, error: 'Indica al menos un campo para actualizar.' }
@@ -125,10 +120,26 @@ export function validateUpdateUserInput(input: unknown): UpdateUserValidation {
   if (Object.hasOwn(input, 'isActive') && typeof input.isActive !== 'boolean') {
     return { valid: false, error: 'isActive debe ser un valor booleano.' }
   }
+  if (Object.hasOwn(input, 'name') && (
+    typeof input.name !== 'string' || input.name.trim().length === 0 || [...input.name.trim()].length > 120
+  )) {
+    return { valid: false, error: 'name debe tener entre 1 y 120 caracteres.' }
+  }
+  if (Object.hasOwn(input, 'email') && typeof input.email !== 'string') {
+    return { valid: false, error: 'Ingresa una dirección de correo válida.' }
+  }
+  const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : undefined
+  if (email !== undefined && (
+    Buffer.byteLength(email, 'utf8') > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  )) {
+    return { valid: false, error: 'Ingresa una dirección de correo válida.' }
+  }
 
   return {
     valid: true,
     value: {
+      ...(Object.hasOwn(input, 'name') ? { name: (input.name as string).trim() } : {}),
+      ...(email !== undefined ? { email } : {}),
       ...(Object.hasOwn(input, 'role') ? { role: input.role as UserRole } : {}),
       ...(Object.hasOwn(input, 'isActive') ? { isActive: input.isActive as boolean } : {}),
     },
@@ -251,7 +262,7 @@ usersRouter.post('/', requireCsrf, requireRoles(UserRole.ADMIN), async (request:
   }
 
   try {
-    const passwordHash = await argon2.hash(validation.value.password, ARGON2_OPTIONS)
+    const passwordHash = await hashPassword(validation.value.password)
     const createdUser = await prisma.$transaction(async (transaction) => {
       await acquireAdminLifecycleLock(transaction)
       const user = await transaction.user.create({
@@ -307,7 +318,7 @@ usersRouter.patch('/:id', requireCsrf, requireRoles(UserRole.ADMIN), async (requ
       await acquireAdminLifecycleLock(transaction)
       const current = await transaction.user.findUnique({
         where: { id: request.params.id },
-        select: { id: true, role: true, isActive: true },
+        select: { id: true, name: true, email: true, role: true, isActive: true },
       })
       if (!current) return { kind: 'not-found' as const }
 
@@ -329,10 +340,23 @@ usersRouter.patch('/:id', requireCsrf, requireRoles(UserRole.ADMIN), async (requ
 
       const user = await transaction.user.update({
         where: { id: current.id },
-        data: { role: nextRole, isActive: nextIsActive },
+        data: { ...validation.value, role: nextRole, isActive: nextIsActive },
         select: userSelect,
       })
 
+      const nextName = validation.value.name ?? current.name
+      const nextEmail = validation.value.email ?? current.email
+      if (current.name !== nextName || current.email !== nextEmail) {
+        await transaction.userActivity.create({
+          data: {
+            type: UserActivityType.PROFILE_UPDATED,
+            actorUserId,
+            subjectUserId: current.id,
+            ...(current.name !== nextName ? { fromName: current.name, toName: nextName } : {}),
+            ...(current.email !== nextEmail ? { fromEmail: current.email, toEmail: nextEmail } : {}),
+          },
+        })
+      }
       if (current.role !== nextRole) {
         await transaction.userActivity.create({
           data: {
@@ -380,8 +404,65 @@ usersRouter.patch('/:id', requireCsrf, requireRoles(UserRole.ADMIN), async (requ
     }
     response.status(200).json(result.user)
   } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      response.status(409).json({ error: 'Ya existe una cuenta con ese correo.' })
+      return
+    }
     logAuthError('PATCH /api/users/:id', error)
     response.status(500).json({ error: 'No se pudo actualizar el usuario.' })
+  }
+})
+
+usersRouter.post('/:id/password', requireCsrf, requireRoles(UserRole.ADMIN), async (request: Request<{ id: string }, unknown, unknown>, response) => {
+  const actorUserId = request.auth?.userId
+  if (!actorUserId) {
+    response.status(401).json({ error: 'Se requiere una sesión válida.' })
+    return
+  }
+  if (!isUuid(request.params.id)) {
+    response.status(400).json({ error: 'El identificador del usuario no es válido.' })
+    return
+  }
+  if (!isRecord(request.body) || Object.keys(request.body).some((field) => field !== 'password')) {
+    response.status(400).json({ error: 'El cuerpo debe contener únicamente password.' })
+    return
+  }
+  if (typeof request.body.password !== 'string' || !validatePassword(request.body.password)) {
+    response.status(400).json({ error: 'La contraseña debe tener al menos 12 caracteres y no superar 1024 bytes.' })
+    return
+  }
+
+  try {
+    const passwordHash = await hashPassword(request.body.password)
+    const result = await prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.findUnique({
+        where: { id: request.params.id },
+        select: { id: true },
+      })
+      if (!user) return { kind: 'not-found' as const }
+
+      const update = await transaction.user.updateMany({
+        where: { id: user.id },
+        data: { passwordHash },
+      })
+      if (update.count !== 1) return { kind: 'not-found' as const }
+      await transaction.userActivity.create({
+        data: { type: UserActivityType.PASSWORD_RESET, actorUserId, subjectUserId: user.id },
+      })
+      const sessions = await transaction.session.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      })
+      return { kind: 'updated' as const, revokedSessions: sessions.count }
+    })
+    if (result.kind === 'not-found') {
+      response.status(404).json({ error: 'No se encontró el usuario solicitado.' })
+      return
+    }
+    response.status(200).json({ success: true, revokedSessions: result.revokedSessions })
+  } catch (error: unknown) {
+    logAuthError('POST /api/users/:id/password', error)
+    response.status(500).json({ error: 'No se pudo restablecer la contraseña.' })
   }
 })
 
