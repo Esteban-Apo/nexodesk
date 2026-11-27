@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react'
 import { ApiError, getConnectionErrorMessage } from '../services/api'
 import { getUsers, type ManagedUser } from '../services/users'
-import { assignTicket, changeTicketStatus, getTicketByCode } from '../services/tickets'
-import { priorityLabels, statusLabels, type Ticket, type TicketStatus } from '../types/ticket'
+import {
+  assignTicket,
+  changeTicketPriority,
+  changeTicketStatus,
+  getTicketByCode,
+  recordTicketSolution,
+} from '../services/tickets'
+import {
+  priorityLabels,
+  statusLabels,
+  ticketPriorities,
+  type Ticket,
+  type TicketPriority,
+  type TicketStatus,
+} from '../types/ticket'
 
 type DetailState =
   | { status: 'loading' }
@@ -41,6 +54,12 @@ function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetail
   const [selectedTechnicianId, setSelectedTechnicianId] = useState('')
   const [savingAssignment, setSavingAssignment] = useState(false)
   const [assignmentError, setAssignmentError] = useState('')
+  const [selectedPriority, setSelectedPriority] = useState<TicketPriority>('MEDIUM')
+  const [savingPriority, setSavingPriority] = useState(false)
+  const [priorityError, setPriorityError] = useState('')
+  const [solutionDraft, setSolutionDraft] = useState('')
+  const [savingSolution, setSavingSolution] = useState(false)
+  const [solutionError, setSolutionError] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -49,6 +68,8 @@ function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetail
       .then((ticket) => {
         if (!controller.signal.aborted) {
           setSelectedTechnicianId(ticket.assignedTechnician?.id ?? '')
+          setSelectedPriority(ticket.priority)
+          setSolutionDraft(ticket.solution ?? '')
           setState({ status: 'loaded', ticket })
         }
       })
@@ -103,6 +124,34 @@ function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetail
       setAssignmentError(getConnectionErrorMessage(error))
     } finally {
       setSavingAssignment(false)
+    }
+  }
+
+  async function updatePriority() {
+    if (!canChangeStatus || state.status !== 'loaded' || savingPriority) return
+    setSavingPriority(true)
+    setPriorityError('')
+    try {
+      const ticket = await changeTicketPriority(code, selectedPriority)
+      setState({ status: 'loaded', ticket })
+    } catch (error: unknown) {
+      setPriorityError(getConnectionErrorMessage(error))
+    } finally {
+      setSavingPriority(false)
+    }
+  }
+
+  async function updateSolution() {
+    if (!canChangeStatus || state.status !== 'loaded' || savingSolution || !solutionDraft.trim()) return
+    setSavingSolution(true)
+    setSolutionError('')
+    try {
+      const ticket = await recordTicketSolution(code, solutionDraft.trim())
+      setState({ status: 'loaded', ticket })
+    } catch (error: unknown) {
+      setSolutionError(getConnectionErrorMessage(error))
+    } finally {
+      setSavingSolution(false)
     }
   }
 
@@ -195,6 +244,26 @@ function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetail
               </div>
             )}
             {statusError && <p className="status-error" role="alert">{statusError}</p>}
+            {canChangeStatus && (
+              <div className="ticket-edit-controls" aria-label="Editar prioridad">
+                <label className="status-actions-label" htmlFor="ticket-priority-edit">Prioridad</label>
+                <select
+                  id="ticket-priority-edit"
+                  value={selectedPriority}
+                  disabled={savingPriority}
+                  onChange={(event) => {
+                    const value = ticketPriorities.find((priority) => priority === event.target.value)
+                    if (value) setSelectedPriority(value)
+                  }}
+                >
+                  {ticketPriorities.map((priority) => <option key={priority} value={priority}>{priorityLabels[priority]}</option>)}
+                </select>
+                <button className="secondary-button status-action" type="button" disabled={savingPriority || selectedPriority === state.ticket.priority} onClick={() => void updatePriority()}>
+                  {savingPriority ? 'Guardando…' : 'Guardar prioridad'}
+                </button>
+                {priorityError && <p className="status-error" role="alert">{priorityError}</p>}
+              </div>
+            )}
             {canAssign && (
               <div className="ticket-assignment" aria-label="Asignar técnico">
                 <label className="status-actions-label" htmlFor="ticket-technician">Técnico asignado</label>
@@ -259,6 +328,33 @@ function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetail
             </aside>
           </div>
 
+          <section className="panel solution-panel" aria-labelledby="solution-title">
+            <div className="detail-section-heading">
+              <span className="detail-section-icon detail-section-icon--blue" aria-hidden="true">✓</span>
+              <h2 id="solution-title">Solución registrada</h2>
+            </div>
+            {canChangeStatus ? (
+              <div className="field-group solution-editor">
+                <label htmlFor="ticket-solution">Describe la solución aplicada</label>
+                <textarea
+                  id="ticket-solution"
+                  value={solutionDraft}
+                  onChange={(event) => setSolutionDraft(event.target.value)}
+                  placeholder="Registra las acciones realizadas y el resultado…"
+                  maxLength={10000}
+                  rows={5}
+                />
+                <span className="field-hint">Hasta 10000 caracteres. Cada actualización queda en el historial.</span>
+                {solutionError && <p className="status-error" role="alert">{solutionError}</p>}
+                <button className="secondary-button status-action" type="button" disabled={savingSolution || !solutionDraft.trim() || solutionDraft.trim() === (state.ticket.solution ?? '')} onClick={() => void updateSolution()}>
+                  {savingSolution ? 'Guardando…' : state.ticket.solution ? 'Actualizar solución' : 'Registrar solución'}
+                </button>
+              </div>
+            ) : (
+              <p className="solution-copy">{state.ticket.solution ?? 'Todavía no hay una solución registrada.'}</p>
+            )}
+          </section>
+
           <section className="panel activity-panel" aria-labelledby="activity-title">
             <div className="detail-section-heading">
               <span className="detail-section-icon detail-section-icon--blue" aria-hidden="true">↻</span>
@@ -277,6 +373,12 @@ function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetail
                         {activity.type === 'STATUS_CHANGED' && activity.fromStatus && activity.toStatus && (
                           <>Estado cambiado de <strong>{statusLabels[activity.fromStatus]}</strong> a <strong>{statusLabels[activity.toStatus]}</strong></>
                         )}
+                        {activity.type === 'PRIORITY_CHANGED' && activity.fromPriority && activity.toPriority && (
+                          <>Prioridad cambiada de <strong>{priorityLabels[activity.fromPriority]}</strong> a <strong>{priorityLabels[activity.toPriority]}</strong></>
+                        )}
+                        {activity.type === 'SOLUTION_UPDATED' && (
+                          <>{activity.fromSolution ? 'Solución actualizada' : 'Solución registrada'}</>
+                        )}
                         {activity.type === 'ASSIGNED' && (
                           <>Ticket asignado{activity.fromAssignee ? <> de <strong>{activity.fromAssignee.name}</strong></> : ''} a <strong>{activity.toAssignee?.name ?? 'un técnico'}</strong></>
                         )}
@@ -284,6 +386,9 @@ function TicketDetail({ code, onBack, canChangeStatus, canAssign }: TicketDetail
                           <>Asignación retirada{activity.fromAssignee ? ` de ${activity.fromAssignee.name}` : ''}.</>
                         )}
                       </p>
+                      {activity.type === 'SOLUTION_UPDATED' && activity.toSolution && (
+                        <p className="activity-solution">{activity.toSolution}</p>
+                      )}
                       {activity.actor && <p className="activity-actor">Por {activity.actor.name}</p>}
                       <time dateTime={activity.createdAt}>
                         {dateFormatter.format(new Date(activity.createdAt))}

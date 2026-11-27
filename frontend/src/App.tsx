@@ -12,6 +12,7 @@ import { createTicket, getTickets, getUnassignedTickets } from './services/ticke
 import TicketDetail from './components/TicketDetail'
 import LoginForm from './components/LoginForm'
 import UserManagement from './components/UserManagement'
+import TechnicianWorkload from './components/TechnicianWorkload'
 import type { AuthUser, UserRole } from './types/auth'
 import {
   priorityLabels,
@@ -354,7 +355,7 @@ function App() {
   const ticketCode = readTicketCode(path)
   const currentUser = authState.status === 'signed-in' ? authState.user : null
   const canCreateTickets = currentUser?.role === 'REQUESTER' || currentUser?.role === 'ADMIN'
-  const canChangeTicketStatus = currentUser?.role === 'TECHNICIAN' || currentUser?.role === 'ADMIN'
+  const canChangeTicketStatus = currentUser?.role === 'TECHNICIAN'
 
   return (
     <div className="app-shell">
@@ -369,60 +370,89 @@ function App() {
           <span>Nexo<span className="brand-light">Desk</span></span>
         </a>
 
-        <div className="topbar-actions">
-        {authState.status === 'signed-in' && (
-          <div className="account-controls">
-            <span className="account-name">{authState.user.name}</span>
-            <span className="account-role">{roleLabels[authState.user.role]}</span>
-            {authState.user.role === 'ADMIN' && (
-              <a className="admin-nav-link" href="/admin/users" onClick={(event) => handleInternalLink(event, '/admin/users')}>
-                Usuarios
+        {currentUser && (
+          <nav className="primary-nav" aria-label="Navegación principal">
+            <a
+              className={`primary-nav-link${path !== '/admin/users' ? ' primary-nav-link--active' : ''}`}
+              href="/"
+              aria-current={path !== '/admin/users' ? 'page' : undefined}
+              onClick={(event) => handleInternalLink(event, '/')}
+            >
+              <span className="primary-nav-icon" aria-hidden="true">▦</span>
+              Dashboard
+            </a>
+            {currentUser.role === 'ADMIN' && (
+              <a
+                className={`primary-nav-link${path === '/admin/users' ? ' primary-nav-link--active' : ''}`}
+                href="/admin/users"
+                aria-current={path === '/admin/users' ? 'page' : undefined}
+                onClick={(event) => handleInternalLink(event, '/admin/users')}
+              >
+                <span className="primary-nav-icon" aria-hidden="true">♙</span>
+                Directorio de usuarios
               </a>
             )}
-            <button
-              className="logout-button"
-              type="button"
-              onClick={() => void handleLogout()}
-              disabled={logoutInProgress}
-            >
-              {logoutInProgress ? 'Cerrando…' : 'Cerrar sesión'}
-            </button>
-          </div>
+          </nav>
         )}
-        <div className={`api-indicator api-indicator--${health.status}`} aria-live="polite">
-          <span className="api-dot" aria-hidden="true" />
-          <span className="api-indicator-label">
-            {health.status === 'checking' && 'Comprobando API'}
-            {health.status === 'available' && 'API disponible'}
-            {health.status === 'unavailable' && 'API no disponible'}
-          </span>
-          {health.status === 'available' && (
-            <span className="api-service" title={health.service}>
-              {health.service}
-            </span>
+
+        <div className="topbar-right">
+          <div className="header-utilities">
+            <div className={`api-indicator api-indicator--${health.status}`} aria-live="polite">
+              <span className="api-dot" aria-hidden="true" />
+              <span className="api-indicator-label">
+                {health.status === 'checking' && 'Comprobando API'}
+                {health.status === 'available' && 'API disponible'}
+                {health.status === 'unavailable' && 'API no disponible'}
+              </span>
+              {health.status === 'available' && (
+                <span className="api-service" title={health.service}>{health.service}</span>
+              )}
+              {health.status === 'available' && (
+                <span className="api-checked">{dateFormatter.format(health.checkedAt)}</span>
+              )}
+              <button
+                className="api-refresh"
+                type="button"
+                onClick={() => {
+                  setHealth({ status: 'checking' })
+                  setHealthCheckNumber((current) => current + 1)
+                }}
+                disabled={health.status === 'checking'}
+                aria-label="Volver a comprobar la conexión con la API"
+              >
+                <span aria-hidden="true">↻</span>
+              </button>
+              {health.status === 'unavailable' && <span className="sr-only">{health.message}</span>}
+              {health.status === 'available' && (
+                <span className="sr-only">Última comprobación: {dateFormatter.format(health.checkedAt)}</span>
+              )}
+            </div>
+            {currentUser && (
+              <button
+                className="logout-button"
+                type="button"
+                onClick={() => void handleLogout()}
+                disabled={logoutInProgress}
+              >
+                {logoutInProgress ? 'Cerrando…' : 'Cerrar sesión'}
+              </button>
+            )}
+          </div>
+
+          {currentUser && (
+            <div className="profile-summary" aria-label={`Perfil de ${currentUser.name}, ${roleLabels[currentUser.role]}`}>
+              <span className="profile-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                </svg>
+              </span>
+              <span className="profile-copy">
+                <span className="account-name">{currentUser.name}</span>
+                <span className="account-role">{roleLabels[currentUser.role]}</span>
+              </span>
+            </div>
           )}
-          {health.status === 'available' && (
-            <span className="api-checked">{dateFormatter.format(health.checkedAt)}</span>
-          )}
-          <button
-            className="api-refresh"
-            type="button"
-            onClick={() => {
-              setHealth({ status: 'checking' })
-              setHealthCheckNumber((current) => current + 1)
-            }}
-            disabled={health.status === 'checking'}
-            aria-label="Volver a comprobar la conexión con la API"
-          >
-            <span aria-hidden="true">↻</span>
-          </button>
-          {health.status === 'unavailable' && <span className="sr-only">{health.message}</span>}
-          {health.status === 'available' && (
-            <span className="sr-only">
-              Última comprobación: {dateFormatter.format(health.checkedAt)}
-            </span>
-          )}
-        </div>
         </div>
       </header>
 
@@ -467,9 +497,9 @@ function App() {
           <h1 id="page-title">¿En qué podemos ayudarte?</h1>
           <p className="page-description">
             {currentUser?.role === 'TECHNICIAN'
-              ? 'Revisa los tickets asignados a tu cuenta y actualiza su estado durante la atención.'
+              ? 'Revisa los tickets asignados, actualiza su estado y prioridad, y registra las soluciones.'
               : currentUser?.role === 'ADMIN'
-                ? 'Consulta las solicitudes y gestiona los estados permitidos.'
+                ? 'Consulta el estado de todos los casos, asigna técnicos y revisa su carga de trabajo.'
                 : 'Crea una solicitud y nuestro equipo te ayudará a resolverla.'}
           </p>
         </section>
@@ -510,6 +540,8 @@ function App() {
             {unassignedTickets.length > 0 && renderTicketList(unassignedTickets, 'Tickets sin asignar')}
           </section>
         )}
+
+        {isAdminSession && <TechnicianWorkload />}
 
         <div className={`workspace-grid${canCreateTickets ? '' : ' workspace-grid--list-only'}`}>
           {canCreateTickets && (
@@ -650,7 +682,7 @@ function App() {
           <span>Tu equipo de soporte, más cerca.</span>
         </footer>
       </main> : path === '/admin/users' ? currentUser?.role === 'ADMIN' ? (
-        <UserManagement onBack={() => navigateTo('/')} />
+        <UserManagement currentUserId={currentUser?.id ?? ''} onBack={() => navigateTo('/')} />
       ) : (
         <main className="page-content detail-page">
           <section className="panel detail-state detail-state--message" role="alert">

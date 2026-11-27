@@ -1,6 +1,6 @@
 # Estado de desarrollo
 
-Última revisión: 8 de noviembre de 2026.
+Última revisión: 12 de noviembre de 2026.
 
 ## Implementado
 
@@ -34,7 +34,7 @@
 - Historial administrativo de creación, cambios de rol y activación de usuarios, con actor derivado de la sesión. Las respuestas omiten hashes de contraseña y tokens.
 - Asignación y retiro de técnicos desde el detalle. Solo admite usuarios activos con rol `TECHNICIAN`; los cambios registran actor y técnico anterior/nuevo. Al desactivar o degradar un técnico, sus tickets se desasignan y conservan las actividades anteriores.
 - La migración de autorización renombra `AGENT` a `TECHNICIAN` preservando las cuentas y agrega `REQUESTER`; una segunda migración cambia el rol predeterminado a `REQUESTER`. No modifica asignaciones ni reatribuye tickets históricos.
-- Edición de nombre y correo de usuarios y restablecimiento administrativo de contraseña (`POST /api/users/:id/password`), con revocación de sesiones. Ambas acciones quedan en el historial administrativo.
+- Edición de nombre y correo de usuarios. El cambio administrativo de contraseñas está deshabilitado; recuperación de administrador disponible solo mediante la CLI `auth:recover-admin`.
 - `npm run auth:recover-admin` restablece desde la terminal la contraseña de una cuenta `ADMIN` olvidada y registra el evento sin actor.
 - Scripts del backend: `dev` (`tsx watch`), `build` (`tsc`), `start` (`node dist/server.js`), `prisma:generate`, `prisma:migrate`, `auth:create-admin` y `auth:recover-admin`.
 - Dependencias instaladas en ambas carpetas y archivos de lock npm presentes.
@@ -78,9 +78,9 @@
 - Implementar comentarios e historial conversacional de tickets.
 - Crear o confirmar una cuenta administradora local y comprobar el inicio de sesión desde el navegador.
 - Implementar el flujo OIDC real solo después de elegir el proveedor corporativo, revisar su configuración y establecer el proceso administrativo para vincular `provider + subject`.
-- Permitir que cada usuario cambie su propia contraseña (hoy solo la restablece un administrador o la CLI de recuperación).
+- Permitir que cada usuario cambie su propia contraseña; actualmente solo existe la recuperación local de administradores mediante `auth:recover-admin`.
 - Implementar rotación de sesiones y limpieza periódica de sesiones expiradas.
-- Comprobar en navegador el panel `/admin/users` con una sesión `ADMIN` (edición, restablecimiento e historial).
+- Comprobar en navegador el panel `/admin/users` con una sesión `ADMIN` (edición, confirmación simulada de reseteo e historial).
 - Revisar el aviso de `pg` durante las pruebas (`client.query()` concurrente), que dejará de funcionar en pg@9.
 
 ## Autenticación corporativa — Fase 1 — 20 de octubre de 2026
@@ -159,3 +159,21 @@
 - `GET /api/tickets` usa el filtro central: ADMIN ve todos, TECHNICIAN solo tickets asignados a su identidad, y REQUESTER solo los propios. `GET /api/tickets/unassigned` expone la bandeja pendiente únicamente a ADMIN. Detalle, historial y cambios de estado respetan el mismo alcance.
 - La interfaz muestra la bandeja de tickets sin asignar para ADMIN, el responsable en las filas y detalle, acciones de asignación/reasignación con técnicos activos, y la lista de asignados para TECHNICIAN.
 - Se agregó `backend/test/preflight.mjs`: el script de pruebas y la suite HTTP rechazan cualquier `DATABASE_URL` cuyo nombre de base no sea exactamente `nexodesk_test`. `preflight.test.mjs` comprueba el rechazo de la base principal antes de iniciar las pruebas de integración.
+
+## Reglas estrictas de administración — 12 de noviembre de 2026
+
+- Se retiró `POST /api/users/:id/password`; no existe ruta administrativa para cambiar contraseñas de usuarios.
+- En `/admin/users`, «Forzar reseteo de contraseña» abre una confirmación temporal y ejecuta solo un mock. No modifica contraseña, sesiones ni historial.
+- `PATCH /api/users/:id` rechaza con HTTP 409 la autodesactivación de la cuenta autenticada. La interfaz marca la cuenta propia y deshabilita esa acción.
+- Se mantiene el bloqueo transaccional que impide desactivar o degradar al último administrador activo. No hay endpoint para eliminar usuarios, incluida la eliminación propia.
+- La suite de integración se actualizó para cubrir el rechazo de autodesactivación, la ausencia del endpoint de contraseña y la ausencia de eliminación. Esta revisión no ejecutó las pruebas de integración.
+
+## Asignación y atención de tickets — fase actual — 19 de noviembre de 2026
+
+- La validación del flujo existente encontró creación y lectura filtrada por rol, cola sin asignar para ADMIN, asignación/reasignación exclusiva de ADMIN y registro del historial. Faltaban la consulta de carga de técnicos, la prioridad editable durante la atención, la solución persistida y limitar los cambios de estado al técnico asignado.
+- El campo nullable `Ticket.assignedToId` referencia al técnico responsable y conserva tickets sin asignación. La migración `20261119120000_ticket_solution_priority` renombra la columna anterior preservando la FK y los datos, y agrega solución e historial de prioridad y solución.
+- REQUESTER crea y consulta solo sus tickets y puede ver responsable, estado, actualizaciones y solución; no puede modificar estado, prioridad ni asignación. ADMIN consulta todos los casos y el historial, asigna/reasigna técnicos activos, ve la bandeja pendiente y consulta carga total y activa por técnico. TECHNICIAN solo ve tickets asignados a su identidad y puede cambiar prioridad, aplicar transiciones válidas y registrar/actualizar soluciones; no puede cambiar asignaciones.
+- Los cambios de estado, prioridad y solución se actualizan con comprobaciones de pertenencia al técnico asignado y se escriben junto al evento de auditoría en transacciones. El administrador conserva lectura global, pero ya no puede cambiar estados directamente.
+- La interfaz de detalle permite gestionar estos campos al técnico asignado y presenta al solicitante/admin el estado actual, responsable, solución e historial cronológico. El dashboard de administración muestra conteos de carga para técnicos activos. Las listas y la bandeja pendiente devuelven todos los resultados, no se detienen en las primeras 50 filas.
+- `npm test` pasó 2 pruebas de preflight, 6 de validación, 5 de recuperación administrativa y 20 de integración (33 en total, sin omisiones). Se probaron reglas de rol, asignación, solución, prioridad, carga y listas con más de 50 tickets. La migración se aplicó a `nexodesk_test` para las pruebas y a `nexodesk` en `localhost:5433` para corregir el desfase de esquema reportado; `prisma migrate status` confirma que está actualizada.
+- `npm run build` en backend y frontend, `npm run lint` del frontend y `git diff --check` finalizaron correctamente.

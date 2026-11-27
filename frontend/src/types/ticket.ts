@@ -9,7 +9,14 @@ export type TicketPerson = {
   name: string
 }
 
-export const ticketActivityTypes = ['CREATED', 'STATUS_CHANGED', 'ASSIGNED', 'UNASSIGNED'] as const
+export const ticketActivityTypes = [
+  'CREATED',
+  'STATUS_CHANGED',
+  'PRIORITY_CHANGED',
+  'SOLUTION_UPDATED',
+  'ASSIGNED',
+  'UNASSIGNED',
+] as const
 export type TicketActivityType = (typeof ticketActivityTypes)[number]
 
 export type Ticket = {
@@ -19,6 +26,7 @@ export type Ticket = {
   description: string
   status: TicketStatus
   priority: TicketPriority
+  solution: string | null
   createdAt: string
   updatedAt: string
   assignedTechnician: TicketPerson | null
@@ -30,6 +38,10 @@ export type TicketActivity = {
   type: TicketActivityType
   fromStatus: TicketStatus | null
   toStatus: TicketStatus | null
+  fromPriority: TicketPriority | null
+  toPriority: TicketPriority | null
+  fromSolution: string | null
+  toSolution: string | null
   createdAt: string
   actor: TicketPerson | null
   fromAssignee: TicketPerson | null

@@ -2,7 +2,7 @@ import { Prisma, UserRole } from '../generated/prisma/client.js'
 import type { AuthContext } from '../types/express.js'
 
 export const TICKET_CREATION_ROLES = [UserRole.REQUESTER, UserRole.ADMIN] as const
-export const TICKET_STATUS_ROLES = [UserRole.TECHNICIAN, UserRole.ADMIN] as const
+export const TICKET_STATUS_ROLES = [UserRole.TECHNICIAN] as const
 
 /**
  * Authorization policy for ticket reads:
@@ -15,7 +15,7 @@ export function ticketVisibilityWhere(auth: AuthContext): Prisma.TicketWhereInpu
     case UserRole.REQUESTER:
       return { createdById: auth.userId }
     case UserRole.TECHNICIAN:
-      return { assignedTechnicianId: auth.userId }
+      return { assignedToId: auth.userId }
     case UserRole.ADMIN:
       return {}
     default:

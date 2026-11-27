@@ -6,6 +6,10 @@ La aplicación consulta `GET /api/health`. Configura la URL base con `VITE_API_U
 
 Para probar localmente, inicia primero el backend en `http://localhost:3000` y luego ejecuta `npm run dev` desde `frontend/`. El backend permite solicitudes CORS desde `http://localhost:5173`.
 
+## Referencia visual de NexoDesk
+
+Al crear páginas o componentes nuevos, consulta el [PDF de criterios de diseño](../docs/design/Criterios%20de%20dise%C3%B1o%20de%20NexoDesk.pdf) y su [resumen](../docs/criterios-diseno-nexodesk.md). La guía de trabajo para frontend está en [`AGENTS.md`](./AGENTS.md).
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

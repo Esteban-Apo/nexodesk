@@ -20,6 +20,10 @@ function isTicketStatus(value: unknown): value is TicketStatus {
   return typeof value === 'string' && ticketStatuses.some((status) => status === value)
 }
 
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string'
+}
+
 function isTicketActivityType(value: unknown): value is (typeof ticketActivityTypes)[number] {
   return typeof value === 'string' && ticketActivityTypes.some((type) => type === value)
 }
@@ -41,6 +45,7 @@ function parseTicket(value: unknown): Ticket {
     typeof value.description !== 'string' ||
     !isTicketStatus(value.status) ||
     !isTicketPriority(value.priority) ||
+    !isNullableString(value.solution) ||
     typeof value.createdAt !== 'string' ||
     Number.isNaN(Date.parse(value.createdAt)) ||
     typeof value.updatedAt !== 'string' ||
@@ -61,6 +66,10 @@ function parseTicket(value: unknown): Ticket {
           isTicketActivityType(activity.type) &&
           (activity.fromStatus === null || isTicketStatus(activity.fromStatus)) &&
           (activity.toStatus === null || isTicketStatus(activity.toStatus)) &&
+          (activity.fromPriority === null || isTicketPriority(activity.fromPriority)) &&
+          (activity.toPriority === null || isTicketPriority(activity.toPriority)) &&
+          isNullableString(activity.fromSolution) &&
+          isNullableString(activity.toSolution) &&
           typeof activity.createdAt === 'string' &&
           !Number.isNaN(Date.parse(activity.createdAt)) &&
           isNullableTicketPerson(activity.actor) &&
@@ -75,6 +84,10 @@ function parseTicket(value: unknown): Ticket {
       type: activity.type as TicketActivity['type'],
       fromStatus: activity.fromStatus as TicketStatus | null,
       toStatus: activity.toStatus as TicketStatus | null,
+      fromPriority: activity.fromPriority as TicketPriority | null,
+      toPriority: activity.toPriority as TicketPriority | null,
+      fromSolution: activity.fromSolution as string | null,
+      toSolution: activity.toSolution as string | null,
       createdAt: activity.createdAt as string,
       actor: activity.actor as TicketPerson | null,
       fromAssignee: activity.fromAssignee as TicketPerson | null,
@@ -89,6 +102,7 @@ function parseTicket(value: unknown): Ticket {
     description: value.description,
     status: value.status,
     priority: value.priority,
+    solution: value.solution as string | null,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
     assignedTechnician: value.assignedTechnician as TicketPerson | null,
@@ -191,6 +205,77 @@ export async function changeTicketStatus(
   }
 
   return parseTicket(payload)
+}
+
+export async function changeTicketPriority(
+  code: string,
+  priority: TicketPriority,
+  signal?: AbortSignal,
+): Promise<Ticket> {
+  const response = await fetch(`${API_BASE_URL}/api/tickets/${encodeURIComponent(code)}/priority`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
+    body: JSON.stringify({ priority }),
+    signal,
+  })
+  await assertResponse(response)
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    throw new ApiError('La API devolvió una respuesta JSON inválida.')
+  }
+  return parseTicket(payload)
+}
+
+export async function recordTicketSolution(
+  code: string,
+  solution: string,
+  signal?: AbortSignal,
+): Promise<Ticket> {
+  const response = await fetch(`${API_BASE_URL}/api/tickets/${encodeURIComponent(code)}/solution`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
+    body: JSON.stringify({ solution }),
+    signal,
+  })
+  await assertResponse(response)
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    throw new ApiError('La API devolvió una respuesta JSON inválida.')
+  }
+  return parseTicket(payload)
+}
+
+export type TechnicianWorkload = {
+  id: string
+  name: string
+  email: string
+  assignedTicketCount: number
+  activeTicketCount: number
+}
+
+export async function getTechnicianWorkload(signal?: AbortSignal): Promise<TechnicianWorkload[]> {
+  const response = await fetch(`${API_BASE_URL}/api/tickets/workload`, { credentials: 'include', signal })
+  await assertResponse(response)
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    throw new ApiError('La API devolvió una respuesta JSON inválida.')
+  }
+  if (!Array.isArray(payload) || !payload.every((row) =>
+    isRecord(row) && typeof row.id === 'string' && typeof row.name === 'string' &&
+    typeof row.email === 'string' && Number.isInteger(row.assignedTicketCount) &&
+    Number.isInteger(row.activeTicketCount),
+  )) {
+    throw new ApiError('La API devolvió la carga de trabajo con un formato inesperado.')
+  }
+  return payload as TechnicianWorkload[]
 }
 
 export async function assignTicket(

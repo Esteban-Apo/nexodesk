@@ -41,6 +41,8 @@ export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 export const TicketActivityType = {
   CREATED: 'CREATED',
   STATUS_CHANGED: 'STATUS_CHANGED',
+  PRIORITY_CHANGED: 'PRIORITY_CHANGED',
+  SOLUTION_UPDATED: 'SOLUTION_UPDATED',
   ASSIGNED: 'ASSIGNED',
   UNASSIGNED: 'UNASSIGNED'
 } as const

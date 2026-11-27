@@ -30,6 +30,10 @@ export type TicketActivityMinAggregateOutputType = {
   type: $Enums.TicketActivityType | null
   fromStatus: $Enums.TicketStatus | null
   toStatus: $Enums.TicketStatus | null
+  fromPriority: $Enums.TicketPriority | null
+  toPriority: $Enums.TicketPriority | null
+  fromSolution: string | null
+  toSolution: string | null
   fromAssigneeId: string | null
   toAssigneeId: string | null
   createdAt: Date | null
@@ -42,6 +46,10 @@ export type TicketActivityMaxAggregateOutputType = {
   type: $Enums.TicketActivityType | null
   fromStatus: $Enums.TicketStatus | null
   toStatus: $Enums.TicketStatus | null
+  fromPriority: $Enums.TicketPriority | null
+  toPriority: $Enums.TicketPriority | null
+  fromSolution: string | null
+  toSolution: string | null
   fromAssigneeId: string | null
   toAssigneeId: string | null
   createdAt: Date | null
@@ -54,6 +62,10 @@ export type TicketActivityCountAggregateOutputType = {
   type: number
   fromStatus: number
   toStatus: number
+  fromPriority: number
+  toPriority: number
+  fromSolution: number
+  toSolution: number
   fromAssigneeId: number
   toAssigneeId: number
   createdAt: number
@@ -68,6 +80,10 @@ export type TicketActivityMinAggregateInputType = {
   type?: true
   fromStatus?: true
   toStatus?: true
+  fromPriority?: true
+  toPriority?: true
+  fromSolution?: true
+  toSolution?: true
   fromAssigneeId?: true
   toAssigneeId?: true
   createdAt?: true
@@ -80,6 +96,10 @@ export type TicketActivityMaxAggregateInputType = {
   type?: true
   fromStatus?: true
   toStatus?: true
+  fromPriority?: true
+  toPriority?: true
+  fromSolution?: true
+  toSolution?: true
   fromAssigneeId?: true
   toAssigneeId?: true
   createdAt?: true
@@ -92,6 +112,10 @@ export type TicketActivityCountAggregateInputType = {
   type?: true
   fromStatus?: true
   toStatus?: true
+  fromPriority?: true
+  toPriority?: true
+  fromSolution?: true
+  toSolution?: true
   fromAssigneeId?: true
   toAssigneeId?: true
   createdAt?: true
@@ -177,6 +201,10 @@ export type TicketActivityGroupByOutputType = {
   type: $Enums.TicketActivityType
   fromStatus: $Enums.TicketStatus | null
   toStatus: $Enums.TicketStatus | null
+  fromPriority: $Enums.TicketPriority | null
+  toPriority: $Enums.TicketPriority | null
+  fromSolution: string | null
+  toSolution: string | null
   fromAssigneeId: string | null
   toAssigneeId: string | null
   createdAt: Date
@@ -210,6 +238,10 @@ export type TicketActivityWhereInput = {
   type?: Prisma.EnumTicketActivityTypeFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
   toStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromPriority?: Prisma.EnumTicketPriorityNullableFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  toPriority?: Prisma.EnumTicketPriorityNullableFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  fromSolution?: Prisma.StringNullableFilter<"TicketActivity"> | string | null
+  toSolution?: Prisma.StringNullableFilter<"TicketActivity"> | string | null
   fromAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   toAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketActivity"> | Date | string
@@ -226,6 +258,10 @@ export type TicketActivityOrderByWithRelationInput = {
   type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromPriority?: Prisma.SortOrderInput | Prisma.SortOrder
+  toPriority?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromSolution?: Prisma.SortOrderInput | Prisma.SortOrder
+  toSolution?: Prisma.SortOrderInput | Prisma.SortOrder
   fromAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   toAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -245,6 +281,10 @@ export type TicketActivityWhereUniqueInput = Prisma.AtLeast<{
   type?: Prisma.EnumTicketActivityTypeFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
   toStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromPriority?: Prisma.EnumTicketPriorityNullableFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  toPriority?: Prisma.EnumTicketPriorityNullableFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  fromSolution?: Prisma.StringNullableFilter<"TicketActivity"> | string | null
+  toSolution?: Prisma.StringNullableFilter<"TicketActivity"> | string | null
   fromAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   toAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketActivity"> | Date | string
@@ -261,6 +301,10 @@ export type TicketActivityOrderByWithAggregationInput = {
   type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromPriority?: Prisma.SortOrderInput | Prisma.SortOrder
+  toPriority?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromSolution?: Prisma.SortOrderInput | Prisma.SortOrder
+  toSolution?: Prisma.SortOrderInput | Prisma.SortOrder
   fromAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   toAssigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -279,6 +323,10 @@ export type TicketActivityScalarWhereWithAggregatesInput = {
   type?: Prisma.EnumTicketActivityTypeWithAggregatesFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableWithAggregatesFilter<"TicketActivity"> | $Enums.TicketStatus | null
   toStatus?: Prisma.EnumTicketStatusNullableWithAggregatesFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromPriority?: Prisma.EnumTicketPriorityNullableWithAggregatesFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  toPriority?: Prisma.EnumTicketPriorityNullableWithAggregatesFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  fromSolution?: Prisma.StringNullableWithAggregatesFilter<"TicketActivity"> | string | null
+  toSolution?: Prisma.StringNullableWithAggregatesFilter<"TicketActivity"> | string | null
   fromAssigneeId?: Prisma.UuidNullableWithAggregatesFilter<"TicketActivity"> | string | null
   toAssigneeId?: Prisma.UuidNullableWithAggregatesFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TicketActivity"> | Date | string
@@ -290,6 +338,10 @@ export type TicketActivityCreateInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
   actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
@@ -303,6 +355,10 @@ export type TicketActivityUncheckedCreateInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
@@ -314,6 +370,10 @@ export type TicketActivityUpdateInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
   actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
@@ -327,6 +387,10 @@ export type TicketActivityUncheckedUpdateInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -339,6 +403,10 @@ export type TicketActivityCreateManyInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
@@ -350,6 +418,10 @@ export type TicketActivityUpdateManyMutationInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -359,6 +431,10 @@ export type TicketActivityUncheckedUpdateManyInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -381,6 +457,10 @@ export type TicketActivityCountOrderByAggregateInput = {
   type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
+  fromPriority?: Prisma.SortOrder
+  toPriority?: Prisma.SortOrder
+  fromSolution?: Prisma.SortOrder
+  toSolution?: Prisma.SortOrder
   fromAssigneeId?: Prisma.SortOrder
   toAssigneeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -393,6 +473,10 @@ export type TicketActivityMaxOrderByAggregateInput = {
   type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
+  fromPriority?: Prisma.SortOrder
+  toPriority?: Prisma.SortOrder
+  fromSolution?: Prisma.SortOrder
+  toSolution?: Prisma.SortOrder
   fromAssigneeId?: Prisma.SortOrder
   toAssigneeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -405,6 +489,10 @@ export type TicketActivityMinOrderByAggregateInput = {
   type?: Prisma.SortOrder
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
+  fromPriority?: Prisma.SortOrder
+  toPriority?: Prisma.SortOrder
+  fromSolution?: Prisma.SortOrder
+  toSolution?: Prisma.SortOrder
   fromAssigneeId?: Prisma.SortOrder
   toAssigneeId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -587,11 +675,19 @@ export type NullableEnumTicketStatusFieldUpdateOperationsInput = {
   set?: $Enums.TicketStatus | null
 }
 
+export type NullableEnumTicketPriorityFieldUpdateOperationsInput = {
+  set?: $Enums.TicketPriority | null
+}
+
 export type TicketActivityCreateWithoutActorInput = {
   id?: string
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
   fromAssignee?: Prisma.UserCreateNestedOneWithoutAssignedFromActivitiesInput
@@ -604,6 +700,10 @@ export type TicketActivityUncheckedCreateWithoutActorInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
@@ -624,6 +724,10 @@ export type TicketActivityCreateWithoutFromAssigneeInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
   actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
@@ -636,6 +740,10 @@ export type TicketActivityUncheckedCreateWithoutFromAssigneeInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
@@ -656,6 +764,10 @@ export type TicketActivityCreateWithoutToAssigneeInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   createdAt?: Date | string
   ticket: Prisma.TicketCreateNestedOneWithoutActivitiesInput
   actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
@@ -668,6 +780,10 @@ export type TicketActivityUncheckedCreateWithoutToAssigneeInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
@@ -708,6 +824,10 @@ export type TicketActivityScalarWhereInput = {
   type?: Prisma.EnumTicketActivityTypeFilter<"TicketActivity"> | $Enums.TicketActivityType
   fromStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
   toStatus?: Prisma.EnumTicketStatusNullableFilter<"TicketActivity"> | $Enums.TicketStatus | null
+  fromPriority?: Prisma.EnumTicketPriorityNullableFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  toPriority?: Prisma.EnumTicketPriorityNullableFilter<"TicketActivity"> | $Enums.TicketPriority | null
+  fromSolution?: Prisma.StringNullableFilter<"TicketActivity"> | string | null
+  toSolution?: Prisma.StringNullableFilter<"TicketActivity"> | string | null
   fromAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   toAssigneeId?: Prisma.UuidNullableFilter<"TicketActivity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TicketActivity"> | Date | string
@@ -751,6 +871,10 @@ export type TicketActivityCreateWithoutTicketInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   createdAt?: Date | string
   actor?: Prisma.UserCreateNestedOneWithoutActivitiesInput
   fromAssignee?: Prisma.UserCreateNestedOneWithoutAssignedFromActivitiesInput
@@ -762,6 +886,10 @@ export type TicketActivityUncheckedCreateWithoutTicketInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
@@ -800,6 +928,10 @@ export type TicketActivityCreateManyActorInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
@@ -811,6 +943,10 @@ export type TicketActivityCreateManyFromAssigneeInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
@@ -822,6 +958,10 @@ export type TicketActivityCreateManyToAssigneeInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   createdAt?: Date | string
   actorUserId?: string | null
@@ -832,6 +972,10 @@ export type TicketActivityUpdateWithoutActorInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
   fromAssignee?: Prisma.UserUpdateOneWithoutAssignedFromActivitiesNestedInput
@@ -844,6 +988,10 @@ export type TicketActivityUncheckedUpdateWithoutActorInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -855,6 +1003,10 @@ export type TicketActivityUncheckedUpdateManyWithoutActorInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -865,6 +1017,10 @@ export type TicketActivityUpdateWithoutFromAssigneeInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
   actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
@@ -877,6 +1033,10 @@ export type TicketActivityUncheckedUpdateWithoutFromAssigneeInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -888,6 +1048,10 @@ export type TicketActivityUncheckedUpdateManyWithoutFromAssigneeInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -898,6 +1062,10 @@ export type TicketActivityUpdateWithoutToAssigneeInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.TicketUpdateOneRequiredWithoutActivitiesNestedInput
   actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
@@ -910,6 +1078,10 @@ export type TicketActivityUncheckedUpdateWithoutToAssigneeInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -921,6 +1093,10 @@ export type TicketActivityUncheckedUpdateManyWithoutToAssigneeInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -931,6 +1107,10 @@ export type TicketActivityCreateManyTicketInput = {
   type?: $Enums.TicketActivityType
   fromStatus?: $Enums.TicketStatus | null
   toStatus?: $Enums.TicketStatus | null
+  fromPriority?: $Enums.TicketPriority | null
+  toPriority?: $Enums.TicketPriority | null
+  fromSolution?: string | null
+  toSolution?: string | null
   fromAssigneeId?: string | null
   toAssigneeId?: string | null
   createdAt?: Date | string
@@ -942,6 +1122,10 @@ export type TicketActivityUpdateWithoutTicketInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.UserUpdateOneWithoutActivitiesNestedInput
   fromAssignee?: Prisma.UserUpdateOneWithoutAssignedFromActivitiesNestedInput
@@ -953,6 +1137,10 @@ export type TicketActivityUncheckedUpdateWithoutTicketInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -964,6 +1152,10 @@ export type TicketActivityUncheckedUpdateManyWithoutTicketInput = {
   type?: Prisma.EnumTicketActivityTypeFieldUpdateOperationsInput | $Enums.TicketActivityType
   fromStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
   toStatus?: Prisma.NullableEnumTicketStatusFieldUpdateOperationsInput | $Enums.TicketStatus | null
+  fromPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  toPriority?: Prisma.NullableEnumTicketPriorityFieldUpdateOperationsInput | $Enums.TicketPriority | null
+  fromSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toSolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toAssigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -978,6 +1170,10 @@ export type TicketActivitySelect<ExtArgs extends runtime.Types.Extensions.Intern
   type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromPriority?: boolean
+  toPriority?: boolean
+  fromSolution?: boolean
+  toSolution?: boolean
   fromAssigneeId?: boolean
   toAssigneeId?: boolean
   createdAt?: boolean
@@ -994,6 +1190,10 @@ export type TicketActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromPriority?: boolean
+  toPriority?: boolean
+  fromSolution?: boolean
+  toSolution?: boolean
   fromAssigneeId?: boolean
   toAssigneeId?: boolean
   createdAt?: boolean
@@ -1010,6 +1210,10 @@ export type TicketActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromPriority?: boolean
+  toPriority?: boolean
+  fromSolution?: boolean
+  toSolution?: boolean
   fromAssigneeId?: boolean
   toAssigneeId?: boolean
   createdAt?: boolean
@@ -1026,13 +1230,17 @@ export type TicketActivitySelectScalar = {
   type?: boolean
   fromStatus?: boolean
   toStatus?: boolean
+  fromPriority?: boolean
+  toPriority?: boolean
+  fromSolution?: boolean
+  toSolution?: boolean
   fromAssigneeId?: boolean
   toAssigneeId?: boolean
   createdAt?: boolean
   actorUserId?: boolean
 }
 
-export type TicketActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "type" | "fromStatus" | "toStatus" | "fromAssigneeId" | "toAssigneeId" | "createdAt" | "actorUserId", ExtArgs["result"]["ticketActivity"]>
+export type TicketActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "type" | "fromStatus" | "toStatus" | "fromPriority" | "toPriority" | "fromSolution" | "toSolution" | "fromAssigneeId" | "toAssigneeId" | "createdAt" | "actorUserId", ExtArgs["result"]["ticketActivity"]>
 export type TicketActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.TicketDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.TicketActivity$actorArgs<ExtArgs>
@@ -1066,6 +1274,10 @@ export type $TicketActivityPayload<ExtArgs extends runtime.Types.Extensions.Inte
     type: $Enums.TicketActivityType
     fromStatus: $Enums.TicketStatus | null
     toStatus: $Enums.TicketStatus | null
+    fromPriority: $Enums.TicketPriority | null
+    toPriority: $Enums.TicketPriority | null
+    fromSolution: string | null
+    toSolution: string | null
     fromAssigneeId: string | null
     toAssigneeId: string | null
     createdAt: Date
@@ -1502,6 +1714,10 @@ export interface TicketActivityFieldRefs {
   readonly type: Prisma.FieldRef<"TicketActivity", 'TicketActivityType'>
   readonly fromStatus: Prisma.FieldRef<"TicketActivity", 'TicketStatus'>
   readonly toStatus: Prisma.FieldRef<"TicketActivity", 'TicketStatus'>
+  readonly fromPriority: Prisma.FieldRef<"TicketActivity", 'TicketPriority'>
+  readonly toPriority: Prisma.FieldRef<"TicketActivity", 'TicketPriority'>
+  readonly fromSolution: Prisma.FieldRef<"TicketActivity", 'String'>
+  readonly toSolution: Prisma.FieldRef<"TicketActivity", 'String'>
   readonly fromAssigneeId: Prisma.FieldRef<"TicketActivity", 'String'>
   readonly toAssigneeId: Prisma.FieldRef<"TicketActivity", 'String'>
   readonly createdAt: Prisma.FieldRef<"TicketActivity", 'DateTime'>

@@ -195,29 +195,6 @@ export async function updateUser(
   return writeUserRequest(`/api/users/${encodeURIComponent(id)}`, 'PATCH', update, signal)
 }
 
-export async function resetUserPassword(
-  id: string,
-  password: string,
-  signal?: AbortSignal,
-): Promise<{ revokedSessions: number }> {
-  const response = await fetch(`${API_BASE_URL}/api/users/${encodeURIComponent(id)}/password`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
-    body: JSON.stringify({ password }),
-    signal,
-  })
-  await assertResponse(response)
-  const payload = await readJson(response)
-  if (
-    !isRecord(payload) || payload.success !== true ||
-    typeof payload.revokedSessions !== 'number' || !Number.isInteger(payload.revokedSessions)
-  ) {
-    throw new ApiError('La API devolvió una respuesta de restablecimiento inválida.')
-  }
-  return { revokedSessions: payload.revokedSessions }
-}
-
 export async function getUserActivity(id: string, signal?: AbortSignal): Promise<ManagedUserActivity[]> {
   const response = await fetch(`${API_BASE_URL}/api/users/${encodeURIComponent(id)}/activity`, {
     credentials: 'include',

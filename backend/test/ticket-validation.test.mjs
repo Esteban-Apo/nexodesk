@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { validateTicketInput } from '../dist/routes/tickets.js'
+import {
+  validateTicketInput,
+  validateTicketPriorityInput,
+  validateTicketSolutionInput,
+} from '../dist/routes/tickets.js'
 import { validateUpdateUserInput } from '../dist/routes/users.js'
 import { validatePassword } from '../dist/auth/password.js'
 
@@ -49,6 +53,19 @@ test('valida la prioridad real de Prisma y rechaza campos del servidor', () => {
   assert.equal(valid.valid, true)
   assert.equal(invalidPriority.valid, false)
   assert.equal(clientCode.valid, false)
+})
+
+test('valida prioridad de técnico y solución con límites explícitos', () => {
+  assert.deepEqual(validateTicketPriorityInput({ priority: 'URGENT' }), { valid: true, value: 'URGENT' })
+  assert.equal(validateTicketPriorityInput({ priority: 'CRITICAL' }).valid, false)
+  assert.equal(validateTicketPriorityInput({ priority: 'HIGH', status: 'OPEN' }).valid, false)
+  assert.deepEqual(validateTicketSolutionInput({ solution: '  Reinicio validado  ' }), {
+    valid: true,
+    value: 'Reinicio validado',
+  })
+  assert.equal(validateTicketSolutionInput({ solution: '  ' }).valid, false)
+  assert.equal(validateTicketSolutionInput({ solution: 'x'.repeat(10001) }).valid, false)
+  assert.equal(validateTicketSolutionInput({ solution: 'ok', status: 'RESOLVED' }).valid, false)
 })
 
 test('valida y normaliza la edición de datos básicos de usuario', () => {

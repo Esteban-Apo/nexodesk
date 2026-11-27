@@ -30,6 +30,8 @@ enum UserRole {
 enum TicketActivityType {
   CREATED
   STATUS_CHANGED
+  PRIORITY_CHANGED
+  SOLUTION_UPDATED
   ASSIGNED
   UNASSIGNED
 }
@@ -100,13 +102,14 @@ model Ticket {
   updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
   createdById String?        @db.Uuid
   createdBy   User?          @relation("TicketCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  assignedTechnicianId String? @db.Uuid
-  assignedTechnician   User?   @relation("TicketAssignee", fields: [assignedTechnicianId], references: [id], onDelete: SetNull)
+  assignedToId         String? @db.Uuid
+  assignedTechnician   User?   @relation("TicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  solution             String? @db.Text
   activities  TicketActivity[]
 
   @@index([status, createdAt])
   @@index([createdById])
-  @@index([assignedTechnicianId, createdAt])
+  @@index([assignedToId, createdAt])
 }
 
 model TicketActivity {
@@ -115,6 +118,10 @@ model TicketActivity {
   type           TicketActivityType @default(STATUS_CHANGED)
   fromStatus     TicketStatus?
   toStatus       TicketStatus?
+  fromPriority   TicketPriority?
+  toPriority     TicketPriority?
+  fromSolution   String?            @db.Text
+  toSolution     String?            @db.Text
   fromAssigneeId String?            @db.Uuid
   toAssigneeId   String?            @db.Uuid
   createdAt      DateTime           @default(now()) @db.Timestamptz(3)

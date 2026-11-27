@@ -954,7 +954,8 @@ export const TicketScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   createdById: 'createdById',
-  assignedTechnicianId: 'assignedTechnicianId'
+  assignedToId: 'assignedToId',
+  solution: 'solution'
 } as const
 
 export type TicketScalarFieldEnum = (typeof TicketScalarFieldEnum)[keyof typeof TicketScalarFieldEnum]
@@ -966,6 +967,10 @@ export const TicketActivityScalarFieldEnum = {
   type: 'type',
   fromStatus: 'fromStatus',
   toStatus: 'toStatus',
+  fromPriority: 'fromPriority',
+  toPriority: 'toPriority',
+  fromSolution: 'fromSolution',
+  toSolution: 'toSolution',
   fromAssigneeId: 'fromAssigneeId',
   toAssigneeId: 'toAssigneeId',
   createdAt: 'createdAt',

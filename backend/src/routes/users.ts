@@ -170,14 +170,14 @@ async function unassignTechnicianTickets(
   actorUserId: string,
 ): Promise<void> {
   const assignedTickets = await transaction.ticket.findMany({
-    where: { assignedTechnicianId: technicianId },
+    where: { assignedToId: technicianId },
     select: { id: true },
   })
 
   for (const ticket of assignedTickets) {
     const result = await transaction.ticket.updateMany({
-      where: { id: ticket.id, assignedTechnicianId: technicianId },
-      data: { assignedTechnicianId: null },
+      where: { id: ticket.id, assignedToId: technicianId },
+      data: { assignedToId: null },
     })
     if (result.count === 1) {
       await transaction.ticketActivity.create({
@@ -324,6 +324,9 @@ usersRouter.patch('/:id', requireCsrf, requireRoles(UserRole.ADMIN), async (requ
 
       const nextRole = validation.value.role ?? current.role
       const nextIsActive = validation.value.isActive ?? current.isActive
+      if (current.id === actorUserId && validation.value.isActive === false) {
+        return { kind: 'self-deactivation' as const }
+      }
       if (current.role === UserRole.ADMIN && current.isActive &&
         (nextRole !== current.role || nextIsActive !== current.isActive)) {
         const activeAdminCount = await transaction.user.count({
@@ -402,6 +405,10 @@ usersRouter.patch('/:id', requireCsrf, requireRoles(UserRole.ADMIN), async (requ
       response.status(409).json({ error: 'No se puede desactivar o cambiar el rol del único administrador activo.' })
       return
     }
+    if (result.kind === 'self-deactivation') {
+      response.status(409).json({ error: 'No puedes desactivar tu propia cuenta. Pídele a otro administrador que lo haga.' })
+      return
+    }
     response.status(200).json(result.user)
   } catch (error: unknown) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
@@ -410,59 +417,6 @@ usersRouter.patch('/:id', requireCsrf, requireRoles(UserRole.ADMIN), async (requ
     }
     logAuthError('PATCH /api/users/:id', error)
     response.status(500).json({ error: 'No se pudo actualizar el usuario.' })
-  }
-})
-
-usersRouter.post('/:id/password', requireCsrf, requireRoles(UserRole.ADMIN), async (request: Request<{ id: string }, unknown, unknown>, response) => {
-  const actorUserId = request.auth?.userId
-  if (!actorUserId) {
-    response.status(401).json({ error: 'Se requiere una sesión válida.' })
-    return
-  }
-  if (!isUuid(request.params.id)) {
-    response.status(400).json({ error: 'El identificador del usuario no es válido.' })
-    return
-  }
-  if (!isRecord(request.body) || Object.keys(request.body).some((field) => field !== 'password')) {
-    response.status(400).json({ error: 'El cuerpo debe contener únicamente password.' })
-    return
-  }
-  if (typeof request.body.password !== 'string' || !validatePassword(request.body.password)) {
-    response.status(400).json({ error: 'La contraseña debe tener al menos 12 caracteres y no superar 1024 bytes.' })
-    return
-  }
-
-  try {
-    const passwordHash = await hashPassword(request.body.password)
-    const result = await prisma.$transaction(async (transaction) => {
-      const user = await transaction.user.findUnique({
-        where: { id: request.params.id },
-        select: { id: true },
-      })
-      if (!user) return { kind: 'not-found' as const }
-
-      const update = await transaction.user.updateMany({
-        where: { id: user.id },
-        data: { passwordHash },
-      })
-      if (update.count !== 1) return { kind: 'not-found' as const }
-      await transaction.userActivity.create({
-        data: { type: UserActivityType.PASSWORD_RESET, actorUserId, subjectUserId: user.id },
-      })
-      const sessions = await transaction.session.updateMany({
-        where: { userId: user.id, revokedAt: null },
-        data: { revokedAt: new Date() },
-      })
-      return { kind: 'updated' as const, revokedSessions: sessions.count }
-    })
-    if (result.kind === 'not-found') {
-      response.status(404).json({ error: 'No se encontró el usuario solicitado.' })
-      return
-    }
-    response.status(200).json({ success: true, revokedSessions: result.revokedSessions })
-  } catch (error: unknown) {
-    logAuthError('POST /api/users/:id/password', error)
-    response.status(500).json({ error: 'No se pudo restablecer la contraseña.' })
   }
 })
 
